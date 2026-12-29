@@ -1,1 +1,106 @@
 
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#fff5f8">
+<title>AJ.AR — A Journey. A Rise.</title>
+<style>
+:root {
+  --pink:#d85b88;
+  --dark:#873b5c;
+  --light:#fff5f8;
+  --cream:#fffdfc;
+  --muted:#987b87;
+}
+* {box-sizing:border-box}
+body {
+  margin:0;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  background:var(--light);
+  color:#503743;
+}
+header {padding:30px 22px 18px}
+.logo {font-size:31px;font-weight:800;letter-spacing:3px;color:var(--dark)}
+.sub {font-size:11px;letter-spacing:3px;color:var(--muted);margin-top:5px}
+main {padding:10px 18px 100px;max-width:650px;margin:auto}
+.welcome {
+  background:linear-gradient(135deg,#f5c5d6,#fce8ef);
+  border-radius:25px;padding:25px;margin-bottom:22px;
+}
+.welcome h1 {font-size:25px;margin:0 0 8px;color:#79364f}
+.welcome p {margin:0;color:#875b6d;font-size:14px;line-height:1.5}
+.section-title {font-size:18px;font-weight:700;margin:25px 4px 13px}
+.grid {display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.card {
+  background:var(--cream);border:1px solid #f4dce5;
+  border-radius:19px;padding:17px;min-height:115px;
+  box-shadow:0 4px 15px #8f526010;
+}
+.emoji {font-size:24px;margin-bottom:10px}
+.card h3 {font-size:14px;margin:0 0 5px;color:var(--dark)}
+.card p {font-size:11px;color:var(--muted);margin:0}
+.progress {
+  background:#f4dce5;height:7px;border-radius:10px;margin-top:12px;overflow:hidden
+}
+.progress span {display:block;height:100%;background:var(--pink);width:0%}
+button {
+  border:0;background:var(--pink);color:white;padding:14px 19px;
+  border-radius:14px;font-size:14px;font-weight:600;cursor:pointer
+}
+.add {width:100%;margin-top:15px}
+.goal {
+  background:white;border:1px solid #f4dce5;border-radius:16px;
+  padding:15px;margin-bottom:10px
+}
+.goal strong {color:var(--dark)}
+.goal small {display:block;color:var(--muted);margin-top:5px}
+footer {
+  position:fixed;bottom:0;left:0;right:0;background:#fffdfc;
+  border-top:1px solid #f4dce5;padding:14px;text-align:center;
+  color:var(--muted);font-size:11px;letter-spacing:2px
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">AJ.AR</div>
+  <div class="sub">A JOURNEY. A RISE.</div>
+</header>
+<main>
+  <section class="welcome">
+    <h1>Your life. Your journey.</h1>
+    <p>Маленькие шаги каждый день. Большие перемены со временем.</p>
+  </section>
+  <div class="section-title">Мои сферы жизни</div>
+  <section class="grid">
+    <div class="card"><div class="emoji">🌷</div><h3>Здоровье</h3><p>Тело и энергия</p><div class="progress"><span></span></div></div>
+    <div class="card"><div class="emoji">🧴</div><h3>Красота</h3><p>Уход за собой</p><div class="progress"><span></span></div></div>
+    <div class="card"><div class="emoji">👨‍👩‍👧‍👦</div><h3>Семья</h3><p>Самое ценное</p><div class="progress"><span></span></div></div>
+    <div class="card"><div class="emoji">💗</div><h3>Финансы</h3><p>Моя независимость</p><div class="progress"><span></span></div></div>
+    <div class="card"><div class="emoji">📚</div><h3>Образование</h3><p>Английский и знания</p><div class="progress"><span></span></div></div>
+    <div class="card"><div class="emoji">🎥</div><h3>Блог и карьера</h3><p>Моё развитие</p><div class="progress"><span></span></div></div>
+  </section>
+  <div class="section-title">Мои цели</div>
+  <div id="goals"></div>
+  <button class="add" onclick="addGoal()">＋ Добавить цель</button>
+</main>
+<footer>AJ.AR · A JOURNEY. A RISE.</footer>
+<script>
+function addGoal(){
+  const title=prompt("Название твоей цели:");
+  if(!title)return;
+  const item=document.createElement("div");
+  item.className="goal";
+  const strong=document.createElement("strong");
+  strong.textContent=title;
+  const small=document.createElement("small");
+  small.textContent="Новая цель · В работе";
+  item.append(strong,small);
+  document.getElementById("goals").appendChild(item);
+}
+</script>
+</body>
+</html>
+
