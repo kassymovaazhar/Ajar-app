@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -34,7 +33,7 @@ button:disabled{opacity:.5}
 .area-menu{position:absolute;top:35px;right:5px;z-index:50;width:150px;padding:6px;background:white;border:1px solid #f2dce5;border-radius:12px;box-shadow:0 6px 22px #87345420;display:flex;flex-direction:column;gap:4px}
 .area-menu button{width:100%;text-align:left;padding:10px;font-size:13px;background:white;color:var(--dark)}
 .area-menu button:last-child{color:#a44b5a}
-.area-empty{grid-column:1/-1;text-align:center;padding:18px;color:var(--muted);font-size:13px}
+.area-empty{text-align:center;padding:18px;color:var(--muted);font-size:13px;grid-column:1/-1}
 .area-editor{background:#fffafd;border:1px solid #f2dce5;border-radius:15px;padding:13px;margin-top:13px}
 .area-list-item{display:flex;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid #f3e5eb;flex-wrap:wrap}
 .area-list-name{flex:1;min-width:100px}
@@ -89,23 +88,46 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:20px}
 .bottom-nav button.active{color:var(--dark);background:var(--light)}
 .bottom-nav .nav-icon{display:block;font-size:22px;margin-bottom:3px}
 .add-area-button{width:42px;height:42px;border-radius:50%;font-size:25px;padding:0;line-height:42px}
-
-/* НОВЫЙ ДИЗАЙН КОЛЕСА БАЛАНСА */
-.wheel-wrap{
-max-width:340px;
-margin:8px auto 0;
-padding:5px;
-}
-.wheel-wrap svg{
-width:100%;
-height:auto;
-display:block;
-overflow:visible;
-}
-
+.wheel-wrap{max-width:340px;margin:8px auto 0;padding:5px}
+.wheel-wrap svg{width:100%;height:auto;display:block;overflow:visible}
 .recap-tabs{display:flex;gap:8px}
 .recap-result{white-space:pre-line;line-height:1.65;font-size:14px}
 #aiResult{white-space:pre-line;line-height:1.6;font-size:14px}
+
+/* Новые самостоятельные страницы */
+.page-heading{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.page-intro{margin-top:-5px}
+.section-label{font-size:11px;letter-spacing:1px;color:var(--muted);margin:18px 0 8px;text-transform:uppercase}
+.global-task{display:flex;align-items:flex-start;gap:10px;padding:13px 0;border-bottom:1px solid #f3e5eb}
+.global-task input{width:20px;height:20px;margin:2px 0;flex-shrink:0;accent-color:var(--pink)}
+.global-task-main{flex:1;min-width:0}
+.global-task-title{font-weight:600;color:var(--dark);overflow-wrap:anywhere}
+.global-task-title.done{text-decoration:line-through;color:var(--muted)}
+.global-task-meta{font-size:12px;color:var(--muted);margin-top:4px}
+.global-task-date{font-size:12px;margin-top:4px}
+.global-task-date.overdue{color:#b34b5d}
+.global-goal{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid #f3e5eb}
+.global-goal-main{flex:1;min-width:0}
+.global-goal-main strong{color:var(--dark)}
+.global-goal-main .small{margin-top:4px}
+.global-goal button{padding:8px 11px}
+.global-stat{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid #f3e5eb}
+.global-stat strong{color:var(--dark)}
+.material-card{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #f3e5eb}
+.material-logo{width:43px;height:43px;flex-shrink:0;border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:800;color:white}
+.material-logo.youtube{background:#e62117}
+.material-logo.instagram{background:linear-gradient(135deg,#7045c5,#e04483,#f5a13b)}
+.material-logo.tiktok{background:#111}
+.material-logo.pinterest{background:#bd081c;border-radius:50%}
+.material-logo.generic{background:#f2e2e9;color:var(--dark)}
+.material-info{flex:1;min-width:0}
+.material-info strong{display:block;color:var(--dark);overflow-wrap:anywhere}
+.material-info small{display:block;color:var(--muted);font-size:11px;margin-top:3px}
+.material-info a{text-decoration:none;font-size:13px;display:inline-block;margin-top:5px}
+.material-delete{padding:8px 10px;font-size:12px;flex-shrink:0}
+.growth-goal{background:#fffafd;border:1px solid #f2dce5;border-radius:14px;padding:12px;margin:10px 0}
+.growth-goal strong{color:var(--dark)}
+.empty-state{text-align:center;padding:22px 12px;color:var(--muted);font-size:13px}
 </style>
 </head>
 <body>
@@ -125,9 +147,7 @@ overflow:visible;
 <button class="secondary" onclick="signup()">Создать аккаунт</button>
 </div>
 <div id="message"></div>
-
 <button class="secondary" onclick="forgotPassword()">Забыли пароль?</button>
-
 <div id="passwordRecovery" class="hidden">
 <h2>Новый пароль</h2>
 <p class="small">Придумай новый пароль минимум из 6 символов.</p>
@@ -146,16 +166,11 @@ overflow:visible;
 <button class="secondary" onclick="logout()">Выйти</button>
 </div>
 
+<!-- ГЛАВНАЯ -->
 <section id="home">
 <h2>Мои сферы жизни</h2>
-<div id="areasGrid" class="grid">
-<div class="area-empty">Загружаем сферы...</div>
-</div>
-
-<div class="actions">
-<button class="secondary add-area-button" onclick="toggleAreaManager()" aria-label="Добавить сферу">＋</button>
-</div>
-
+<div id="areasGrid" class="grid"><div class="area-empty">Загружаем сферы...</div></div>
+<div class="actions"><button class="secondary add-area-button" onclick="toggleAreaManager()" aria-label="Добавить сферу">＋</button></div>
 <div id="areaManager" class="card hidden">
 <div id="areaEditor" class="area-editor">
 <h3 id="areaFormHeading">Добавить сферу</h3>
@@ -170,21 +185,16 @@ overflow:visible;
 </div>
 <div id="areasManageList"></div>
 </div>
-
 <div id="balanceCard" class="card">
 <h2>Колесо баланса</h2>
-<div id="balanceChart" class="wheel-wrap">
-<p class="small">Загружаем...</p>
+<div id="balanceChart" class="wheel-wrap"><p class="small">Загружаем...</p></div>
 </div>
-</div>
-
 <div id="aiCard" class="card">
 <h2>ИИ-помощник</h2>
 <p class="small">Анализ целей, задач и динамики твоих результатов.</p>
 <button onclick="runAIAnalysis()">Проанализировать мой прогресс</button>
 <div id="aiResult" class="small" style="margin-top:12px">ИИ-помощник пока не подключён.</div>
 </div>
-
 <div id="recapCard" class="card">
 <h2>Мои итоги</h2>
 <div class="recap-tabs">
@@ -195,8 +205,63 @@ overflow:visible;
 </div>
 </section>
 
+<!-- ЦЕЛИ: отдельная страница со сферами -->
+<section id="goalsPage" class="hidden">
+<div class="page-heading"><h1>Мои цели</h1></div>
+<p class="small page-intro">Выбери сферу, чтобы увидеть цели внутри неё.</p>
+<div id="goalsPageAreas" class="grid"></div>
+</section>
+
+<!-- ПЛАН: задачи по всем целям -->
+<section id="planPage" class="hidden">
+<h1>Мой план</h1>
+<p class="small page-intro">Все задачи из твоих целей в одном месте.</p>
+<div class="card">
+<div class="global-stat"><span>Всего задач</span><strong id="planTotal">—</strong></div>
+<div class="global-stat"><span>Выполнено</span><strong id="planDone">—</strong></div>
+<div class="global-stat"><span>Осталось</span><strong id="planRemaining">—</strong></div>
+</div>
+<div class="card">
+<h2>Просроченные</h2><div id="planOverdue"></div>
+</div>
+<div class="card">
+<h2>Предстоящие</h2><div id="planUpcoming"></div>
+</div>
+<div class="card">
+<h2>Без срока</h2><div id="planNoDate"></div>
+</div>
+<div class="card">
+<h2>Выполненные</h2><div id="planCompleted"></div>
+</div>
+</section>
+
+<!-- РОСТ: общие показатели и привычки -->
+<section id="growthPage" class="hidden">
+<h1>Мой рост</h1>
+<p class="small page-intro">Показатели, привычки и изменения по всем сферам жизни.</p>
+<div class="card">
+<h2>Мои показатели</h2>
+<p class="small">Записи из трекеров всех твоих целей.</p>
+<div id="growthTrackers"></div>
+</div>
+<div class="card">
+<h2>Мои привычки</h2>
+<p class="small">Общая картина выполнения привычек по всем целям.</p>
+<div id="growthHabits"></div>
+</div>
+<div class="card">
+<h2>Итоги и достижения</h2>
+<div class="recap-tabs">
+<button id="growthWeek" onclick="loadGrowthRecap('week')">Неделя</button>
+<button id="growthMonth" class="secondary" onclick="loadGrowthRecap('month')">Месяц</button>
+</div>
+<div id="growthRecap" class="recap-result small" style="margin-top:15px">Загружаем...</div>
+</div>
+</section>
+
+<!-- ЦЕЛИ ВНУТРИ ВЫБРАННОЙ СФЕРЫ -->
 <section id="areaGoalsView" class="hidden">
-<button class="secondary back" onclick="goHome()">← Все сферы</button>
+<button class="secondary back" onclick="backToGoalsPage()">← Все сферы</button>
 <h2 id="goalsHeading">Цели сферы</h2>
 <div class="card">
 <h2 id="goalFormHeading">Новая цель</h2>
@@ -207,11 +272,10 @@ overflow:visible;
 <button onclick="addGoal()">Сохранить цель</button>
 <div id="goalMessage"></div>
 </div>
-<div class="card">
-<div id="goalsList" class="small">Загружаем...</div>
-</div>
+<div class="card"><div id="goalsList" class="small">Загружаем...</div></div>
 </section>
 
+<!-- КАРТОЧКА КОНКРЕТНОЙ ЦЕЛИ -->
 <section id="detail" class="hidden">
 <button class="secondary back" onclick="goBackToArea()">← К целям сферы</button>
 <div class="card">
@@ -224,14 +288,12 @@ overflow:visible;
 <div class="small" id="progressLabel"></div>
 <div class="small" id="progressTasksLabel">Добавь задачи, чтобы отслеживать прогресс.</div>
 </div>
-
 <div class="tabs">
 <button id="tabTasks" class="active" onclick="showTab('tasks')">Задачи</button>
 <button id="tabMaterials" class="secondary" onclick="showTab('materials')">Материалы</button>
 <button id="tabTrackers" class="secondary" onclick="showTab('trackers')">Трекер</button>
 <button id="tabNotes" class="secondary" onclick="showTab('notes')">Мои заметки</button>
 </div>
-
 <section id="tasksPanel" class="card">
 <h2>Мои задачи</h2>
 <input id="taskTitle" placeholder="Новая задача">
@@ -240,7 +302,6 @@ overflow:visible;
 <button onclick="addTask()">Добавить задачу</button>
 <div id="tasksList"></div>
 </section>
-
 <section id="materialsPanel" class="card hidden">
 <h2>Материалы и ссылки</h2>
 <input id="materialTitle" placeholder="Название материала">
@@ -249,7 +310,6 @@ overflow:visible;
 <button onclick="addMaterial()">Сохранить материал</button>
 <div id="materialsList"></div>
 </section>
-
 <section id="trackersPanel" class="card hidden">
 <h2>Мой трекер</h2>
 <p class="small">Записывай показатели и наблюдай за изменениями.</p>
@@ -269,7 +329,6 @@ overflow:visible;
 </div>
 <div id="habitsCalendar"><p class="small">Загружаем привычки...</p></div>
 </section>
-
 <section id="notesPanel" class="card hidden">
 <h2>Мои заметки</h2>
 <p class="small">Сохраняй планы, идеи и большие тексты, связанные с этой целью.</p>
@@ -302,14 +361,13 @@ const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 let currentGoal=null,currentUser=null,editingNoteId=null,lifeAreas=[],editingAreaId=null,selectedAreaId=null;
 let habitWeekStart=getMonday(new Date());
 let recapPeriod="week";
+let currentPage="home";
+let goalsCache=[];
 
 const DEFAULT_AREAS=[
-{name:"Здоровье",icon:"🌿"},
-{name:"Красота",icon:"🌸"},
-{name:"Семья и дети",icon:"🏡"},
-{name:"Финансы",icon:"💗"},
-{name:"Блог и работа",icon:"🎥"},
-{name:"Развитие",icon:"📖"}
+{name:"Здоровье",icon:"🌿"},{name:"Красота",icon:"🌸"},
+{name:"Семья и дети",icon:"🏡"},{name:"Финансы",icon:"💗"},
+{name:"Блог и работа",icon:"🎥"},{name:"Развитие",icon:"📖"}
 ];
 
 function $(id){return document.getElementById(id)}
@@ -318,94 +376,52 @@ function dateString(date){return date.getFullYear()+"-"+String(date.getMonth()+1
 function addDays(date,days){const d=new Date(date);d.setDate(d.getDate()+days);return d}
 function formatShort(date){return new Intl.DateTimeFormat("ru-RU",{day:"numeric",month:"short"}).format(date)}
 function dateDifference(start,end){return Math.max(0,Math.round((end-start)/86400000)+1)}
-function getMonday(date){
-const d=new Date(date.getFullYear(),date.getMonth(),date.getDate());
-const day=(d.getDay()+6)%7;
-d.setDate(d.getDate()-day);
-return d;
+function getMonday(date){const d=new Date(date.getFullYear(),date.getMonth(),date.getDate());const day=(d.getDay()+6)%7;d.setDate(d.getDate()-day);return d}
+function escapeHTML(value){return String(value??"").replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]))}
+function setNavActive(page){["Home","Goals","Plan","Growth"].forEach(x=>$("nav"+x).classList.toggle("active",x.toLowerCase()===page))}
+function hideMainPages(){
+["home","goalsPage","planPage","growthPage","areaGoalsView","detail"].forEach(id=>$(id).classList.add("hidden"));
 }
-function escapeHTML(value){
-return String(value??"").replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
+function navigate(page){
+if(!currentUser)return;
+currentPage=page;currentGoal=null;selectedAreaId=null;cancelNoteEdit();
+hideMainPages();
+setNavActive(page);
+$(page==="home"?"home":page==="goals"?"goalsPage":page==="plan"?"planPage":"growthPage").classList.remove("hidden");
+window.scrollTo({top:0,behavior:"smooth"});
+if(page==="home"){refreshDashboard();loadRecap("week")}
+if(page==="goals")loadGoalsPage();
+if(page==="plan")loadPlanPage();
+if(page==="growth")loadGrowthPage();
 }
-
-/* АВТОРИЗАЦИЯ И ВОССТАНОВЛЕНИЕ ПАРОЛЯ */
-
+function showPasswordRecovery(){
+$("authSection").classList.remove("hidden");$("appSection").classList.add("hidden");$("bottomNav").classList.add("hidden");$("passwordRecovery").classList.remove("hidden");$("recoveryMessage").textContent="Введи новый пароль.";
+}
 async function forgotPassword(){
-const email=$("email").value.trim();
-
-if(!email){
-msg("Сначала введи свою электронную почту.");
-return;
-}
-
+const email=$("email").value.trim();if(!email)return msg("Сначала введи свою электронную почту.");
 msg("Отправляем письмо...");
-
-const {error}=await client.auth.resetPasswordForEmail(email,{
-redirectTo:"https://ajar-app.vercel.app"
-});
-
-if(error){
-msg("Ошибка отправки: "+error.message);
-return;
-}
-
+const {error}=await client.auth.resetPasswordForEmail(email,{redirectTo:"https://ajar-app.vercel.app"});
+if(error)return msg("Ошибка отправки: "+error.message);
 msg("Письмо отправлено! Проверь почту и папку «Спам».");
 }
-
-function showPasswordRecovery(){
-$("authSection").classList.remove("hidden");
-$("appSection").classList.add("hidden");
-$("bottomNav").classList.add("hidden");
-$("passwordRecovery").classList.remove("hidden");
-$("recoveryMessage").textContent="Введи новый пароль.";
-}
-
 async function saveNewPassword(){
-const password=$("newPassword").value;
-const confirm=$("confirmPassword").value;
-
-if(password.length<6){
-$("recoveryMessage").textContent="Пароль должен содержать минимум 6 символов.";
-return;
-}
-
-if(password!==confirm){
-$("recoveryMessage").textContent="Пароли не совпадают.";
-return;
-}
-
+const password=$("newPassword").value,confirm=$("confirmPassword").value;
+if(password.length<6)return $("recoveryMessage").textContent="Пароль должен содержать минимум 6 символов.";
+if(password!==confirm)return $("recoveryMessage").textContent="Пароли не совпадают.";
 $("recoveryMessage").textContent="Сохраняем пароль...";
-
-const {data,error}=await client.auth.updateUser({
-password:password
-});
-
-if(error){
-$("recoveryMessage").textContent="Ошибка: "+error.message;
-return;
+const {data,error}=await client.auth.updateUser({password});
+if(error)return $("recoveryMessage").textContent="Ошибка: "+error.message;
+$("passwordRecovery").classList.add("hidden");$("newPassword").value="";$("confirmPassword").value="";msg("Пароль успешно изменён!");
+if(data.user)await showApp(data.user);
 }
-
-$("passwordRecovery").classList.add("hidden");
-$("newPassword").value="";
-$("confirmPassword").value="";
-
-msg("Пароль успешно изменён!");
-
-if(data.user){
-await showApp(data.user);
-}
-}
-
 async function signup(){
 const email=$("email").value.trim(),password=$("password").value;
 if(!email||password.length<6)return msg("Укажи почту и пароль минимум из 6 символов.");
 msg("Создаём аккаунт...");
 const {data,error}=await client.auth.signUp({email,password});
 if(error)return msg(error.message);
-if(data.session)await showApp(data.user);
-else msg("Аккаунт создан! Подтверди почту по ссылке в письме, затем войди.");
+if(data.session)await showApp(data.user);else msg("Аккаунт создан! Подтверди почту по ссылке в письме, затем войди.");
 }
-
 async function login(){
 const email=$("email").value.trim(),password=$("password").value;
 if(!email||!password)return msg("Заполни почту и пароль.");
@@ -414,746 +430,412 @@ const {data,error}=await client.auth.signInWithPassword({email,password});
 if(error)return msg(error.message);
 await showApp(data.user);
 }
-
 async function logout(){
-await client.auth.signOut();
-currentUser=null;currentGoal=null;lifeAreas=[];selectedAreaId=null;
-$("appSection").classList.add("hidden");
-$("authSection").classList.remove("hidden");
-$("bottomNav").classList.add("hidden");
-$("home").classList.remove("hidden");
-$("detail").classList.add("hidden");
-$("areaGoalsView").classList.add("hidden");
-$("passwordRecovery").classList.add("hidden");
-msg("Ты вышла из аккаунта.");
+await client.auth.signOut();currentUser=null;currentGoal=null;lifeAreas=[];selectedAreaId=null;
+$("appSection").classList.add("hidden");$("authSection").classList.remove("hidden");$("bottomNav").classList.add("hidden");
+$("passwordRecovery").classList.add("hidden");hideMainPages();$("home").classList.remove("hidden");msg("Ты вышла из аккаунта.");
 }
-
 async function showApp(user){
-currentUser=user;
-$("authSection").classList.add("hidden");
-$("passwordRecovery").classList.add("hidden");
-$("appSection").classList.remove("hidden");
-$("bottomNav").classList.remove("hidden");
-$("userEmail").textContent=user.email||"";
-goHome();
-await loadLifeAreas();
-await refreshDashboard();
-await loadRecap("week");
+currentUser=user;$("authSection").classList.add("hidden");$("passwordRecovery").classList.add("hidden");
+$("appSection").classList.remove("hidden");$("bottomNav").classList.remove("hidden");$("userEmail").textContent=user.email||"";
+await loadLifeAreas();await refreshDashboard();navigate("home");
 }
-
 client.auth.onAuthStateChange((event,session)=>{
-
-if(event==="PASSWORD_RECOVERY"){
-showPasswordRecovery();
-return;
-}
-
-if(session&&!currentUser){
-showApp(session.user);
-}
-
-if(!session&&currentUser){
-currentUser=null;lifeAreas=[];
-$("appSection").classList.add("hidden");
-$("authSection").classList.remove("hidden");
-$("bottomNav").classList.add("hidden");
-}
-
+if(event==="PASSWORD_RECOVERY"){showPasswordRecovery();return}
+if(session&&!currentUser)showApp(session.user);
+if(!session&&currentUser){currentUser=null;lifeAreas=[];$("appSection").classList.add("hidden");$("authSection").classList.remove("hidden");$("bottomNav").classList.add("hidden")}
 });
-
-async function init(){
-const {data:{session}}=await client.auth.getSession();
-if(session)await showApp(session.user);
-}
+async function init(){const {data:{session}}=await client.auth.getSession();if(session)await showApp(session.user)}
 init();
 
-/* НАВИГАЦИЯ */
-function navigate(page){
-if(page==="home")goHome();
-if(page==="goals"){
-if(selectedAreaId)goBackToArea();
-else goHome();
-}
-if(page==="plan"){
-if(!currentGoal){alert("Сначала открой цель, чтобы увидеть её задачи.");return}
-showTab("tasks");$("detail").scrollIntoView({behavior:"smooth"});
-}
-if(page==="growth"){
-if(!currentGoal){alert("Сначала открой цель, чтобы увидеть её трекеры.");return}
-showTab("trackers");$("detail").scrollIntoView({behavior:"smooth"});
-}
-["Home","Goals","Plan","Growth"].forEach(x=>{
-$("nav"+x).classList.toggle("active",x.toLowerCase()===page);
-});
-}
-
-/* СФЕРЫ ЖИЗНИ */
+/* СФЕРЫ */
 async function loadLifeAreas(){
 if(!currentUser)return;
-const grid=$("areasGrid");
-grid.innerHTML='<div class="area-empty">Загружаем сферы...</div>';
-
+$("areasGrid").innerHTML='<div class="area-empty">Загружаем сферы...</div>';
 const {error:purgeError}=await client.rpc("purge_expired_life_areas");
 if(purgeError)console.warn("Очистка корзины:",purgeError.message);
-
-const {data,error}=await client.from("life_areas")
-.select("*").eq("user_id",currentUser.id).order("position",{ascending:true});
-
-if(error){
-grid.innerHTML='<div class="area-empty">Не удалось загрузить сферы: '+escapeHTML(error.message)+'</div>';
-return;
-}
+const {data,error}=await client.from("life_areas").select("*").eq("user_id",currentUser.id).order("position",{ascending:true});
+if(error){$("areasGrid").textContent="Не удалось загрузить сферы: "+error.message;return}
 lifeAreas=data||[];
-
 if(!lifeAreas.length){
-const initial=DEFAULT_AREAS.map((a,i)=>({
-user_id:currentUser.id,name:a.name,icon:a.icon,position:i,is_visible:true,goal_ids:[]
-}));
+const initial=DEFAULT_AREAS.map((a,i)=>({user_id:currentUser.id,name:a.name,icon:a.icon,position:i,is_visible:true,goal_ids:[]}));
 const {data:created,error:createError}=await client.from("life_areas").insert(initial).select("*");
-if(createError){
-grid.innerHTML='<div class="area-empty">Ошибка создания сфер: '+escapeHTML(createError.message)+'</div>';
-return;
-}
+if(createError){$("areasGrid").textContent="Ошибка создания сфер: "+createError.message;return}
 lifeAreas=created||[];
 }
 renderLifeAreas();
 }
-
 function activeAreas(){return lifeAreas.filter(a=>!a.archived_at)}
-
+function uniqueVisibleAreas(){const seen=new Set();return activeAreas().filter(a=>a.is_visible!==false).filter(a=>{const k=String(a.name||"").trim().toLocaleLowerCase("ru");if(!k||seen.has(k))return false;seen.add(k);return true})}
 function renderLifeAreas(){
-const grid=$("areasGrid");
-const visible=activeAreas().filter(a=>a.is_visible!==false);
-grid.innerHTML="";
-const uniqueAreas=[];
-const seenNames=new Set();
-
-visible.forEach(area=>{
-const key=String(area.name||"").trim().toLocaleLowerCase("ru");
-if(!key||seenNames.has(key))return;
-seenNames.add(key);
-uniqueAreas.push(area);
-});
-
-if(!uniqueAreas.length){
-grid.innerHTML='<div class="area-empty">Пока нет видимых сфер. Нажми +, чтобы добавить.</div>';
-}
-
-uniqueAreas.forEach(area=>{
-const card=document.createElement("div");
-card.className="area";
-card.style.cursor="pointer";
-const icon=document.createElement("span");
-icon.textContent=area.icon||"✧";
-const name=document.createElement("div");
-name.textContent=area.name;
-const manage=document.createElement("button");
-manage.className="area-manage";
-manage.textContent="•••";
-manage.title="Настроить сферу";
-manage.onclick=e=>{
-e.stopPropagation();
-openAreaActions(area.id,manage);
-};
-card.append(icon,name,manage);
-card.onclick=()=>openAreaGoals(area.id);
-grid.appendChild(card);
+const grid=$("areasGrid");grid.innerHTML="";
+const areas=uniqueVisibleAreas();
+if(!areas.length)grid.innerHTML='<div class="area-empty">Пока нет видимых сфер. Нажми +, чтобы добавить.</div>';
+areas.forEach(area=>{
+const card=document.createElement("div");card.className="area";card.style.cursor="pointer";
+const icon=document.createElement("span");icon.textContent=area.icon||"✧";
+const name=document.createElement("div");name.textContent=area.name;
+const manage=document.createElement("button");manage.className="area-manage";manage.textContent="•••";manage.title="Настроить сферу";
+manage.onclick=e=>{e.stopPropagation();openAreaActions(area.id,manage)};
+card.append(icon,name,manage);card.onclick=()=>openAreaGoals(area.id);grid.appendChild(card);
 });
 renderAreaManagerList();
 }
-
 function openAreaGoals(id){
-const area=lifeAreas.find(a=>a.id===id&&!a.archived_at);
-if(!area)return;
-selectedAreaId=id;
-currentGoal=null;
-$("home").classList.add("hidden");
-$("detail").classList.add("hidden");
-$("areaGoalsView").classList.remove("hidden");
+const area=lifeAreas.find(a=>a.id===id&&!a.archived_at);if(!area)return;
+selectedAreaId=id;currentGoal=null;currentPage="goals";hideMainPages();$("areaGoalsView").classList.remove("hidden");setNavActive("goals");
 $("goalsHeading").textContent=(area.icon||"✧")+" "+area.name;
-$("goalFormHeading").textContent="Новая цель";
-$("goalMessage").textContent="";
-$("goalTitle").value="";
-$("goalDescription").value="";
-$("goalDate").value="";
-loadGoals();
-$("areaGoalsView").scrollIntoView({behavior:"smooth"});
+$("goalFormHeading").textContent="Новая цель";$("goalMessage").textContent="";
+$("goalTitle").value="";$("goalDescription").value="";$("goalDate").value="";
+loadGoals();window.scrollTo({top:0,behavior:"smooth"});
 }
-function showAllGoals(){goHome()}
-function goHome(){
-currentGoal=null;
-selectedAreaId=null;
-cancelNoteEdit();
-$("home").classList.remove("hidden");
-$("detail").classList.add("hidden");
-$("areaGoalsView").classList.add("hidden");
-refreshDashboard();
-}
-function goBackToArea(){
-if(selectedAreaId){
-$("detail").classList.add("hidden");
-$("areaGoalsView").classList.remove("hidden");
-currentGoal=null;
-loadGoals();
-}else goHome();
-}
+function backToGoalsPage(){currentGoal=null;selectedAreaId=null;hideMainPages();$("goalsPage").classList.remove("hidden");setNavActive("goals");loadGoalsPage();window.scrollTo({top:0,behavior:"smooth"})}
+function goHome(){navigate("home")}
+function goBackToArea(){if(selectedAreaId){$("detail").classList.add("hidden");$("areaGoalsView").classList.remove("hidden");currentGoal=null;loadGoals()}else backToGoalsPage()}
 
 /* УПРАВЛЕНИЕ СФЕРАМИ */
 function toggleAreaManager(){
-const manager=$("areaManager");
-if(!manager.classList.contains("hidden")){closeAreaManager();return}
-manager.classList.remove("hidden");
-$("areaEditor").classList.remove("hidden");
-cancelAreaEdit();
-renderAreaManagerList();
-$("areaName").focus();
+const manager=$("areaManager");if(!manager.classList.contains("hidden")){closeAreaManager();return}
+manager.classList.remove("hidden");$("areaEditor").classList.remove("hidden");cancelAreaEdit();renderAreaManagerList();$("areaName").focus();
 }
-function closeAreaManager(){
-$("areaManager").classList.add("hidden");
-cancelAreaEdit();
-}
+function closeAreaManager(){$("areaManager").classList.add("hidden");cancelAreaEdit()}
 function openAreaActions(id,button){
-const area=lifeAreas.find(a=>a.id===id);
-if(!area)return;
-document.querySelectorAll(".area-menu").forEach(menu=>menu.remove());
-const menu=document.createElement("div");
-menu.className="area-menu";
-const edit=document.createElement("button");
-edit.type="button";edit.textContent="Изменить";
-edit.onclick=e=>{e.stopPropagation();menu.remove();editArea(id)};
-const hide=document.createElement("button");
-hide.type="button";hide.textContent=area.is_visible===false?"Показать":"Скрыть";
-hide.onclick=async e=>{e.stopPropagation();menu.remove();await toggleAreaVisibility(area)};
-const remove=document.createElement("button");
-remove.type="button";remove.textContent="В корзину";
-remove.onclick=e=>{e.stopPropagation();menu.remove();deleteArea(area)};
-menu.append(edit,hide,remove);
-button.parentElement.appendChild(menu);
-const closeMenu=e=>{
-if(!menu.contains(e.target)&&e.target!==button){
-menu.remove();document.removeEventListener("click",closeMenu);
-}
-};
-setTimeout(()=>document.addEventListener("click",closeMenu),0);
+const area=lifeAreas.find(a=>a.id===id);if(!area)return;
+document.querySelectorAll(".area-menu").forEach(m=>m.remove());
+const menu=document.createElement("div");menu.className="area-menu";
+const edit=document.createElement("button");edit.type="button";edit.textContent="Изменить";edit.onclick=e=>{e.stopPropagation();menu.remove();editArea(id)};
+const hide=document.createElement("button");hide.type="button";hide.textContent=area.is_visible===false?"Показать":"Скрыть";hide.onclick=async e=>{e.stopPropagation();menu.remove();await toggleAreaVisibility(area)};
+const remove=document.createElement("button");remove.type="button";remove.textContent="В корзину";remove.onclick=e=>{e.stopPropagation();menu.remove();deleteArea(area)};
+menu.append(edit,hide,remove);button.parentElement.appendChild(menu);
+const close=e=>{if(!menu.contains(e.target)&&e.target!==button){menu.remove();document.removeEventListener("click",close)}};
+setTimeout(()=>document.addEventListener("click",close),0);
 }
 async function saveArea(){
-const name=$("areaName").value.trim();
-const icon=$("areaIcon").value.trim()||"✧";
-if(!name){$("areasMessage").textContent="Напиши название сферы.";return}
-if(name.length>60){$("areasMessage").textContent="Название слишком длинное. Максимум 60 символов.";return}
-const duplicate=activeAreas().some(a=>a.name.toLowerCase()===name.toLowerCase()&&a.id!==editingAreaId);
-if(duplicate){$("areasMessage").textContent="Такая сфера уже существует.";return}
-$("areaSaveButton").disabled=true;
-let result;
+const name=$("areaName").value.trim(),icon=$("areaIcon").value.trim()||"✧";
+if(!name)return $("areasMessage").textContent="Напиши название сферы.";
+if(name.length>60)return $("areasMessage").textContent="Название слишком длинное. Максимум 60 символов.";
+if(activeAreas().some(a=>a.name.toLowerCase()===name.toLowerCase()&&a.id!==editingAreaId))return $("areasMessage").textContent="Такая сфера уже существует.";
+$("areaSaveButton").disabled=true;let result;
 if(editingAreaId){
-const oldArea=lifeAreas.find(a=>a.id===editingAreaId);
-let savedGoalIds=Array.isArray(oldArea.goal_ids)?oldArea.goal_ids:[];
-if(oldArea&&oldArea.name!==name){
-const {data:oldGoals,error:goalsError}=await client.from("goals")
-.select("id").eq("user_id",currentUser.id).eq("category",oldArea.name);
-if(goalsError){
-$("areaSaveButton").disabled=false;
-$("areasMessage").textContent="Не удалось сохранить связи с целями: "+goalsError.message;
-return;
+const old=lifeAreas.find(a=>a.id===editingAreaId);let ids=Array.isArray(old.goal_ids)?old.goal_ids:[];
+if(old&&old.name!==name){
+const {data,error}=await client.from("goals").select("id").eq("user_id",currentUser.id).eq("category",old.name);
+if(error){$("areaSaveButton").disabled=false;return $("areasMessage").textContent="Не удалось сохранить связи: "+error.message}
+ids=[...new Set([...ids,...(data||[]).map(g=>String(g.id))])];
 }
-savedGoalIds=[...new Set([...savedGoalIds,...(oldGoals||[]).map(g=>String(g.id))])];
-}
-result=await client.from("life_areas").update({name,icon,goal_ids:savedGoalIds})
-.eq("id",editingAreaId).eq("user_id",currentUser.id);
+result=await client.from("life_areas").update({name,icon,goal_ids:ids}).eq("id",editingAreaId).eq("user_id",currentUser.id);
 }else{
-const nextPosition=lifeAreas.reduce((max,a)=>Math.max(max,Number(a.position)||0),-1)+1;
-result=await client.from("life_areas").insert({
-user_id:currentUser.id,name,icon,position:nextPosition,is_visible:true,goal_ids:[]
-});
+const position=lifeAreas.reduce((m,a)=>Math.max(m,Number(a.position)||0),-1)+1;
+result=await client.from("life_areas").insert({user_id:currentUser.id,name,icon,position,is_visible:true,goal_ids:[]});
 }
 $("areaSaveButton").disabled=false;
-if(result.error){$("areasMessage").textContent="Ошибка: "+result.error.message;return}
-editingAreaId=null;
-$("areaName").value="";$("areaIcon").value="";
-$("areasMessage").textContent="Сфера сохранена!";
-await loadLifeAreas();
-await refreshDashboard();
-closeAreaManager();
+if(result.error)return $("areasMessage").textContent="Ошибка: "+result.error.message;
+editingAreaId=null;$("areaName").value="";$("areaIcon").value="";$("areasMessage").textContent="Сфера сохранена!";
+await loadLifeAreas();await refreshDashboard();closeAreaManager();
 }
 function editArea(id){
-const area=lifeAreas.find(a=>a.id===id&&!a.archived_at);
-if(!area)return;
-editingAreaId=id;
-$("areaManager").classList.remove("hidden");
-$("areaEditor").classList.remove("hidden");
-$("areaName").value=area.name;
-$("areaIcon").value=area.icon||"";
-$("areaFormHeading").textContent="Изменить сферу";
-$("areaSaveButton").textContent="Сохранить изменения";
-$("areaCancelButton").classList.remove("hidden");
-$("areasMessage").textContent="";
+const a=lifeAreas.find(x=>x.id===id&&!x.archived_at);if(!a)return;
+editingAreaId=id;$("areaManager").classList.remove("hidden");$("areaEditor").classList.remove("hidden");
+$("areaName").value=a.name;$("areaIcon").value=a.icon||"";$("areaFormHeading").textContent="Изменить сферу";
+$("areaSaveButton").textContent="Сохранить изменения";$("areaCancelButton").classList.remove("hidden");$("areasMessage").textContent="";
 $("areaName").scrollIntoView({behavior:"smooth",block:"center"});
 }
 function cancelAreaEdit(){
-editingAreaId=null;
-if(!$("areaName"))return;
-$("areaName").value="";$("areaIcon").value="";
-$("areaFormHeading").textContent="Добавить сферу";
-$("areaSaveButton").textContent="Добавить сферу";
-$("areaCancelButton").classList.add("hidden");
+editingAreaId=null;if(!$("areaName"))return;$("areaName").value="";$("areaIcon").value="";
+$("areaFormHeading").textContent="Добавить сферу";$("areaSaveButton").textContent="Добавить сферу";$("areaCancelButton").classList.add("hidden");
 }
 async function toggleAreaVisibility(area){
-const next=area.is_visible===false;
-const {error}=await client.from("life_areas").update({is_visible:next})
-.eq("id",area.id).eq("user_id",currentUser.id);
-if(error){alert("Не удалось изменить видимость: "+error.message);return}
+const {error}=await client.from("life_areas").update({is_visible:area.is_visible===false}).eq("id",area.id).eq("user_id",currentUser.id);
+if(error)return alert("Не удалось изменить видимость: "+error.message);
 await loadLifeAreas();await refreshDashboard();
 }
 async function deleteArea(area){
-const {data:goals,error}=await client.from("goals").select("id")
-.eq("user_id",currentUser.id).eq("category",area.name);
-if(error){alert("Не удалось проверить цели: "+error.message);return}
-const oldIds=Array.isArray(area.goal_ids)?area.goal_ids:[];
-const goalIds=[...new Set([...oldIds,...(goals||[]).map(g=>String(g.id))])];
-let question="Переместить сферу «"+area.name+"» в корзину на 90 дней?";
-if(goalIds.length)question+="\n\nЦели, задачи, заметки, трекеры и привычки сохранятся до окончательного удаления.";
-if(!confirm(question))return;
-const {error:updateError}=await client.from("life_areas").update({
-archived_at:new Date().toISOString(),is_visible:false,goal_ids:goalIds
-}).eq("id",area.id).eq("user_id",currentUser.id);
-if(updateError){alert("Не удалось переместить сферу в корзину: "+updateError.message);return}
-if(selectedAreaId===area.id)goHome();
-await loadLifeAreas();await refreshDashboard();
+const {data:goals,error}=await client.from("goals").select("id").eq("user_id",currentUser.id).eq("category",area.name);
+if(error)return alert("Не удалось проверить цели: "+error.message);
+const ids=[...new Set([...(Array.isArray(area.goal_ids)?area.goal_ids:[]),...(goals||[]).map(g=>String(g.id))])];
+let q="Переместить сферу «"+area.name+"» в корзину на 90 дней?";
+if(ids.length)q+="\n\nЦели, задачи, заметки, трекеры и привычки сохранятся до окончательного удаления.";
+if(!confirm(q))return;
+const {error:updateError}=await client.from("life_areas").update({archived_at:new Date().toISOString(),is_visible:false,goal_ids:ids}).eq("id",area.id).eq("user_id",currentUser.id);
+if(updateError)return alert("Не удалось переместить сферу в корзину: "+updateError.message);
+if(selectedAreaId===area.id)backToGoalsPage();await loadLifeAreas();await refreshDashboard();
 }
 async function restoreArea(area){
-const duplicate=activeAreas().some(a=>a.id!==area.id&&a.name.toLowerCase()===area.name.toLowerCase());
-if(duplicate){alert("Активная сфера с таким названием уже существует. Сначала переименуй её.");return}
-const {error}=await client.from("life_areas").update({archived_at:null,is_visible:true})
-.eq("id",area.id).eq("user_id",currentUser.id);
-if(error){alert("Не удалось восстановить сферу: "+error.message);return}
+if(activeAreas().some(a=>a.id!==area.id&&a.name.toLowerCase()===area.name.toLowerCase()))return alert("Активная сфера с таким названием уже существует. Сначала переименуй её.");
+const {error}=await client.from("life_areas").update({archived_at:null,is_visible:true}).eq("id",area.id).eq("user_id",currentUser.id);
+if(error)return alert("Не удалось восстановить сферу: "+error.message);
 await loadLifeAreas();await refreshDashboard();
 }
 async function permanentlyDeleteArea(area){
 if(!confirm("Удалить сферу «"+area.name+"» навсегда вместе со всеми её целями, задачами, материалами, трекерами, привычками и заметками? Это действие нельзя отменить."))return;
 const {error}=await client.rpc("purge_expired_life_areas",{p_area_id:area.id,p_force:true});
-if(error){alert("Не удалось удалить сферу: "+error.message);return}
-if(selectedAreaId===area.id)goHome();
-await loadLifeAreas();await refreshDashboard();
+if(error)return alert("Не удалось удалить сферу: "+error.message);
+if(selectedAreaId===area.id)backToGoalsPage();await loadLifeAreas();await refreshDashboard();
 }
 function renderAreaManagerList(){
-const list=$("areasManageList");
-if(!list)return;
-list.innerHTML="";
-const hiddenAreas=activeAreas().filter(a=>a.is_visible===false);
-const archived=lifeAreas.filter(a=>!!a.archived_at);
-if(hiddenAreas.length){
-const heading=document.createElement("h3");heading.textContent="Скрытые сферы";list.appendChild(heading);
-hiddenAreas.forEach(area=>{
+const list=$("areasManageList");if(!list)return;list.innerHTML="";
+const hidden=activeAreas().filter(a=>a.is_visible===false),archived=lifeAreas.filter(a=>!!a.archived_at);
+if(hidden.length){
+const h=document.createElement("h3");h.textContent="Скрытые сферы";list.appendChild(h);
+hidden.forEach(a=>{
 const row=document.createElement("div");row.className="area-list-item";
 const name=document.createElement("div");name.className="area-list-name";
-const title=document.createElement("strong");title.textContent=(area.icon||"✧")+" "+area.name;
-const status=document.createElement("small");status.textContent="Скрыта с главной";
-name.append(title,status);
-const show=document.createElement("button");show.className="secondary";show.textContent="Показать";show.onclick=()=>toggleAreaVisibility(area);
-const edit=document.createElement("button");edit.className="secondary";edit.textContent="Изменить";edit.onclick=()=>editArea(area.id);
+const title=document.createElement("strong");title.textContent=(a.icon||"✧")+" "+a.name;
+const status=document.createElement("small");status.textContent="Скрыта с главной";name.append(title,status);
+const show=document.createElement("button");show.className="secondary";show.textContent="Показать";show.onclick=()=>toggleAreaVisibility(a);
+const edit=document.createElement("button");edit.className="secondary";edit.textContent="Изменить";edit.onclick=()=>editArea(a.id);
 row.append(name,show,edit);list.appendChild(row);
 });
 }
 if(archived.length){
-const heading=document.createElement("h3");heading.textContent="Корзина";list.appendChild(heading);
-archived.forEach(area=>{
-const row=document.createElement("div");row.className="area-list-item";
-const name=document.createElement("div");name.className="area-list-name";
-const title=document.createElement("strong");title.textContent=(area.icon||"✧")+" "+area.name;
-const status=document.createElement("small");
-const expiry=new Date(new Date(area.archived_at).getTime()+90*86400000);
-const days=Math.max(0,Math.ceil((expiry-Date.now())/86400000));
-status.textContent=days>0?"Удаление через "+days+" дн.":"Ожидает очистки";
-name.append(title,status);
-const restore=document.createElement("button");restore.className="secondary";restore.textContent="Восстановить";restore.onclick=()=>restoreArea(area);
-const remove=document.createElement("button");remove.className="danger";remove.textContent="Удалить навсегда";remove.onclick=()=>permanentlyDeleteArea(area);
-row.append(name,restore,remove);list.appendChild(row);
+const h=document.createElement("h3");h.textContent="Корзина";list.appendChild(h);
+archived.forEach(a=>{
+const row=document.createElement("div");row.className="area-list-item";const name=document.createElement("div");name.className="area-list-name";
+const title=document.createElement("strong");title.textContent=(a.icon||"✧")+" "+a.name;
+const expiry=new Date(new Date(a.archived_at).getTime()+90*86400000),days=Math.max(0,Math.ceil((expiry-Date.now())/86400000));
+const status=document.createElement("small");status.textContent=days>0?"Удаление через "+days+" дн.":"Ожидает очистки";name.append(title,status);
+const restore=document.createElement("button");restore.className="secondary";restore.textContent="Восстановить";restore.onclick=()=>restoreArea(a);
+const del=document.createElement("button");del.className="danger";del.textContent="Удалить навсегда";del.onclick=()=>permanentlyDeleteArea(a);
+row.append(name,restore,del);list.appendChild(row);
 });
 }
 }
 
 /* ЦЕЛИ */
-async function addGoal(){
-if(!currentUser||!selectedAreaId){$("goalMessage").textContent="Сначала выбери сферу.";return}
-const area=lifeAreas.find(a=>a.id===selectedAreaId&&!a.archived_at);
-if(!area){$("goalMessage").textContent="Сфера не найдена.";return}
-const title=$("goalTitle").value.trim();
-if(!title)return $("goalMessage").textContent="Напиши название цели.";
-const {error}=await client.from("goals").insert({
-user_id:currentUser.id,title,category:area.name,
-description:$("goalDescription").value.trim(),
-target_date:$("goalDate").value||null,status:"active",progress:0
-});
-if(error)return $("goalMessage").textContent="Ошибка: "+error.message;
-$("goalTitle").value="";$("goalDescription").value="";$("goalDate").value="";
-$("goalMessage").textContent="Цель сохранена!";
-await loadGoals();await refreshDashboard();
-}
 function goalsForArea(area,goals){
 const linked=Array.isArray(area.goal_ids)?area.goal_ids.map(String):[];
 return goals.filter(g=>g.category===area.name||linked.includes(String(g.id)));
 }
+async function getAllGoals(){
+const {data,error}=await client.from("goals").select("*").eq("user_id",currentUser.id).order("created_at",{ascending:false});
+if(error)throw error;goalsCache=data||[];return goalsCache;
+}
+async function loadGoalsPage(){
+const container=$("goalsPageAreas");container.innerHTML='<div class="area-empty">Загружаем сферы...</div>';
+try{
+const goals=await getAllGoals(),areas=uniqueVisibleAreas();container.innerHTML="";
+if(!areas.length){container.innerHTML='<div class="empty-state">Пока нет сфер. Добавь первую на главной странице.</div>';return}
+areas.forEach(area=>{
+const count=goalsForArea(area,goals).length;
+const card=document.createElement("button");card.className="area";card.style.cursor="pointer";card.style.border="0";
+const icon=document.createElement("span");icon.textContent=area.icon||"✧";
+const name=document.createElement("div");name.textContent=area.name;
+const total=document.createElement("div");total.className="small";total.textContent=count+" "+pluralGoals(count);
+card.append(icon,name,total);card.onclick=()=>openAreaGoals(area.id);container.appendChild(card);
+});
+}catch(e){container.textContent="Не удалось загрузить цели: "+e.message}
+}
+function pluralGoals(n){const m=n%10,d=n%100;return m===1&&d!==11?"цель":m>=2&&m<=4&&(d<12||d>14)?"цели":"целей"}
+async function addGoal(){
+if(!currentUser||!selectedAreaId)return $("goalMessage").textContent="Сначала выбери сферу.";
+const area=lifeAreas.find(a=>a.id===selectedAreaId&&!a.archived_at);if(!area)return $("goalMessage").textContent="Сфера не найдена.";
+const title=$("goalTitle").value.trim();if(!title)return $("goalMessage").textContent="Напиши название цели.";
+const {error}=await client.from("goals").insert({user_id:currentUser.id,title,category:area.name,description:$("goalDescription").value.trim(),target_date:$("goalDate").value||null,status:"active",progress:0});
+if(error)return $("goalMessage").textContent="Ошибка: "+error.message;
+$("goalTitle").value="";$("goalDescription").value="";$("goalDate").value="";$("goalMessage").textContent="Цель сохранена!";
+await loadGoals();await refreshDashboard();if(currentPage==="goals")loadGoalsPage();
+}
 async function loadGoals(){
-if(!currentUser)return;
-const list=$("goalsList");
-if(!list)return;
-list.textContent="Загружаем...";
-if(!selectedAreaId){list.textContent="Выбери сферу жизни.";return}
-const {data,error}=await client.from("goals").select("*")
-.eq("user_id",currentUser.id).order("created_at",{ascending:false});
-if(error){list.textContent="Ошибка: "+error.message;return}
-const area=lifeAreas.find(a=>a.id===selectedAreaId);
+if(!currentUser||!selectedAreaId)return;
+const list=$("goalsList");list.textContent="Загружаем...";
+try{
+const goals=await getAllGoals(),area=lifeAreas.find(a=>a.id===selectedAreaId);
 if(!area){list.textContent="Сфера не найдена.";return}
-const visibleGoals=goalsForArea(area,data||[]);
-if(!visibleGoals.length){list.textContent="В этой сфере пока нет целей. Добавь первую выше!";return}
+const rows=goalsForArea(area,goals);
+if(!rows.length){list.textContent="В этой сфере пока нет целей. Добавь первую выше!";return}
 list.innerHTML="";
-visibleGoals.forEach(g=>{
+rows.forEach(g=>{
 const item=document.createElement("div");item.className="goal";
 const title=document.createElement("div");title.className="goal-title";title.textContent=g.title;
 const info=document.createElement("div");info.className="small";info.textContent=(g.category||"Без категории")+" · "+(g.progress||0)+"%";
-const bar=document.createElement("div");bar.className="progress";
-const fill=document.createElement("div");fill.style.width=(g.progress||0)+"%";bar.appendChild(fill);
+const bar=document.createElement("div");bar.className="progress";const fill=document.createElement("div");fill.style.width=(g.progress||0)+"%";bar.append(fill);
 const open=document.createElement("button");open.className="secondary";open.textContent="Открыть цель";open.onclick=()=>openGoal(g);
 const del=document.createElement("button");del.className="danger";del.textContent="Удалить";del.onclick=()=>deleteGoal(g.id);
 item.append(title,info,bar,open,del);list.appendChild(item);
 });
+}catch(e){list.textContent="Ошибка: "+e.message}
 }
 async function deleteGoal(id){
 if(!confirm("Удалить цель вместе с её задачами, материалами и заметками?"))return;
 const {error}=await client.from("goals").delete().eq("id",id).eq("user_id",currentUser.id);
-if(error){alert(error.message);return}
-await loadGoals();await refreshDashboard();
+if(error)return alert(error.message);
+await loadGoals();await refreshDashboard();if(currentPage==="goals")loadGoalsPage();
 }
 async function openGoal(goal){
-currentGoal=goal;
-$("home").classList.add("hidden");
-$("areaGoalsView").classList.add("hidden");
-$("detail").classList.remove("hidden");
-$("detailTitle").textContent=goal.title;
-$("detailCategory").textContent=goal.category||"Моя цель";
-$("detailDescription").textContent=goal.description||"Добавь описание своей цели.";
-$("detailDate").textContent=goal.target_date?"Срок: "+goal.target_date:"";
-updateProgressView(0,0,0);
-showTab("tasks");
+currentGoal=goal;currentPage="goal";hideMainPages();$("detail").classList.remove("hidden");
+$("detailTitle").textContent=goal.title;$("detailCategory").textContent=goal.category||"Моя цель";
+$("detailDescription").textContent=goal.description||"Добавь описание своей цели.";$("detailDate").textContent=goal.target_date?"Срок: "+goal.target_date:"";
+updateProgressView(0,0,0);showTab("tasks");
+window.scrollTo({top:0,behavior:"smooth"});
 await Promise.all([loadTasks(),loadMaterials(),loadTrackers(),loadHabits(),loadNotes()]);
 }
-
-/* ПРОГРЕСС ПО ЗАДАЧАМ */
 function updateProgressView(value,total=0,completed=0){
-const progress=Math.max(0,Math.min(100,Number(value)||0));
-$("detailBar").style.width=progress+"%";
-$("progressLabel").textContent="Выполнено: "+progress+"%";
+const p=Math.max(0,Math.min(100,Number(value)||0));$("detailBar").style.width=p+"%";
+$("progressLabel").textContent="Выполнено: "+p+"%";
 $("progressTasksLabel").textContent=total?"Выполнено "+completed+" из "+total+" задач":"Добавь задачи, чтобы отслеживать прогресс.";
 }
 async function refreshGoalProgress(){
 if(!currentGoal||!currentUser)return;
-
-const goalId=currentGoal.id;
-const userId=currentUser.id;
-
-const {data:tasks,error}=await client
-.from("tasks")
-.select("is_completed")
-.eq("goal_id",goalId)
-.eq("user_id",userId);
-
-if(error){
-console.error("Ошибка расчёта прогресса:",error.message);
-return;
-}
-
-const total=(tasks||[]).length;
-const completed=(tasks||[]).filter(t=>t.is_completed===true).length;
-const progress=total?Math.round(completed/total*100):0;
-
-const {error:updateError}=await client
-.from("goals")
-.update({progress})
-.eq("id",goalId)
-.eq("user_id",userId);
-
-if(updateError){
-console.error("Ошибка сохранения прогресса:",updateError.message);
-return;
-}
-
-if(!currentGoal||currentGoal.id!==goalId)return;
-
-currentGoal.progress=progress;
-updateProgressView(progress,total,completed);
-
-if(selectedAreaId){
-await loadGoals();
-}
-
+const id=currentGoal.id;
+const {data,error}=await client.from("tasks").select("is_completed").eq("goal_id",id).eq("user_id",currentUser.id);
+if(error){console.error(error.message);return}
+const total=(data||[]).length,done=(data||[]).filter(t=>t.is_completed===true).length,p=total?Math.round(done/total*100):0;
+const {error:updateError}=await client.from("goals").update({progress:p}).eq("id",id).eq("user_id",currentUser.id);
+if(updateError){console.error(updateError.message);return}
+if(!currentGoal||currentGoal.id!==id)return;
+currentGoal.progress=p;updateProgressView(p,total,done);
+if(selectedAreaId)await loadGoals();
 await refreshDashboard();
+if(currentPage==="plan")await loadPlanPage();
+if(currentPage==="growth")await loadGrowthPage();
 }
-
 async function calculateAllProgress(){
 if(!currentUser)return [];
 const {data:goals,error}=await client.from("goals").select("*").eq("user_id",currentUser.id);
 if(error)throw error;
-const allGoals=goals||[];
-if(!allGoals.length)return [];
-const ids=allGoals.map(g=>g.id);
-const {data:tasks,error:taskError}=await client.from("tasks")
-.select("goal_id,is_completed").eq("user_id",currentUser.id).in("goal_id",ids);
-if(taskError)throw taskError;
-const counts={};
-(tasks||[]).forEach(t=>{
-if(!counts[t.goal_id])counts[t.goal_id]={total:0,done:0};
-counts[t.goal_id].total++;
-if(t.is_completed===true)counts[t.goal_id].done++;
-});
-for(const goal of allGoals){
-const c=counts[goal.id]||{total:0,done:0};
-const progress=c.total?Math.round(c.done/c.total*100):0;
-if(Number(goal.progress||0)!==progress){
-const {error:updateError}=await client.from("goals").update({progress})
-.eq("id",goal.id).eq("user_id",currentUser.id);
-if(updateError)console.warn(updateError.message);
-goal.progress=progress;
+const rows=goals||[];if(!rows.length)return [];
+const {data:tasks,error:te}=await client.from("tasks").select("goal_id,is_completed").eq("user_id",currentUser.id).in("goal_id",rows.map(g=>g.id));
+if(te)throw te;
+const counts={};(tasks||[]).forEach(t=>{if(!counts[t.goal_id])counts[t.goal_id]={total:0,done:0};counts[t.goal_id].total++;if(t.is_completed)counts[t.goal_id].done++});
+for(const g of rows){
+const c=counts[g.id]||{total:0,done:0},p=c.total?Math.round(c.done/c.total*100):0;
+if(Number(g.progress||0)!==p){const {error:ue}=await client.from("goals").update({progress:p}).eq("id",g.id).eq("user_id",currentUser.id);if(ue)console.warn(ue.message);g.progress=p}
 }
+goalsCache=rows;return rows;
 }
-return allGoals;
-}
-
-/* КОЛЕСО БАЛАНСА — НОВЫЙ ДИЗАЙН */
 async function refreshDashboard(){
 if(!currentUser)return;
-try{
-const goals=await calculateAllProgress();
-drawBalanceWheel(activeAreas(),goals);
-}catch(error){
-$("balanceChart").textContent="Не удалось рассчитать прогресс: "+error.message;
+try{const goals=await calculateAllProgress();drawBalanceWheel(activeAreas(),goals)}
+catch(e){$("balanceChart").textContent="Не удалось рассчитать прогресс: "+e.message}
 }
-}
-
 function drawBalanceWheel(areas,goals){
-const chart=$("balanceChart");
-if(!chart)return;
-
-const visible=areas.filter(a=>!a.archived_at&&a.is_visible!==false);
-
-const uniqueAreas=[];
-const seenNames=new Set();
-
-visible.forEach(area=>{
-const key=String(area.name||"").trim().toLocaleLowerCase("ru");
-if(!key||seenNames.has(key))return;
-seenNames.add(key);
-uniqueAreas.push(area);
-});
-
-const scores=uniqueAreas.map(area=>{
-const areaGoals=goalsForArea(area,goals);
-const score=areaGoals.length
-?Math.round(areaGoals.reduce((sum,g)=>sum+(Number(g.progress)||0),0)/areaGoals.length)
-:0;
-
-return {
-score:Math.max(0,Math.min(100,score))
-};
-});
-
-if(!scores.length){
-chart.innerHTML="";
-return;
-}
-
-const colors=[
-"#f5b5cf",
-"#ed9cbe",
-"#e783ad",
-"#d96f9e",
-"#c95b8c",
-"#b94a7c"
-];
-
-const cx=160;
-const cy=160;
-const radius=126;
-const n=scores.length;
-
-function point(index,r){
-const angle=-Math.PI/2+index*2*Math.PI/n;
-return [
-cx+Math.cos(angle)*r,
-cy+Math.sin(angle)*r
-];
-}
-
-function sectorPath(index,r){
-const start=point(index,r);
-const end=point(index+1,r);
-const largeArc=(2*Math.PI/n)>Math.PI?1:0;
-
-return "M "+cx+" "+cy+
-" L "+start[0]+" "+start[1]+
-" A "+r+" "+r+" 0 "+largeArc+" 1 "+end[0]+" "+end[1]+
-" Z";
-}
-
+const chart=$("balanceChart");if(!chart)return;
+const visible=areas.filter(a=>!a.archived_at&&a.is_visible!==false),unique=[],seen=new Set();
+visible.forEach(a=>{const k=String(a.name||"").trim().toLocaleLowerCase("ru");if(k&&!seen.has(k)){seen.add(k);unique.push(a)}});
+const scores=unique.map(a=>{const gs=goalsForArea(a,goals);return gs.length?Math.round(gs.reduce((s,g)=>s+(Number(g.progress)||0),0)/gs.length):0});
+if(!scores.length){chart.innerHTML="";return}
+const colors=["#f5b5cf","#ed9cbe","#e783ad","#d96f9e","#c95b8c","#b94a7c"],cx=160,cy=160,r=126,n=scores.length;
+const point=(i,rad)=>{const a=-Math.PI/2+i*2*Math.PI/n;return[cx+Math.cos(a)*rad,cy+Math.sin(a)*rad]};
+const path=(i,rad)=>{const a=point(i,rad),b=point(i+1,rad),large=2*Math.PI/n>Math.PI?1:0;return "M "+cx+" "+cy+" L "+a[0]+" "+a[1]+" A "+rad+" "+rad+" 0 "+large+" 1 "+b[0]+" "+b[1]+" Z"};
 let svg='<svg viewBox="0 0 320 320" role="img" aria-label="Колесо баланса">';
-
-/* Светлая основа каждого сектора */
-scores.forEach((s,i)=>{
-svg+='<path d="'+sectorPath(i,radius)+'" fill="'+colors[i%colors.length]+'" opacity=".20"/>';
-});
-
-/* Цветное заполнение в соответствии с прогрессом */
-scores.forEach((s,i)=>{
-const filledRadius=radius*s.score/100;
-
-if(filledRadius>0){
-svg+='<path d="'+sectorPath(i,filledRadius)+'" fill="'+colors[i%colors.length]+'" opacity="1"/>';
+scores.forEach((s,i)=>svg+='<path d="'+path(i,r)+'" fill="'+colors[i%colors.length]+'" opacity=".20"/>');
+scores.forEach((s,i)=>{if(s>0)svg+='<path d="'+path(i,r*s/100)+'" fill="'+colors[i%colors.length]+'"/>'});
+[.25,.5,.75,1].forEach(v=>svg+='<circle cx="160" cy="160" r="'+(r*v)+'" fill="none" stroke="#fff" stroke-width="1.5" opacity=".85"/>');
+scores.forEach((s,i)=>{const p=point(i,r);svg+='<line x1="160" y1="160" x2="'+p[0]+'" y2="'+p[1]+'" stroke="#fff" stroke-width="2"/>'});
+svg+='<circle cx="160" cy="160" r="4" fill="#fffaf8"/></svg>';chart.innerHTML=svg;
 }
-});
-
-/* Тонкие кольца внутри колеса */
-[.25,.5,.75,1].forEach(level=>{
-svg+='<circle cx="'+cx+'" cy="'+cy+'" r="'+(radius*level)+'" fill="none" stroke="#ffffff" stroke-width="1.5" opacity=".85"/>';
-});
-
-/* Разделители секторов */
-scores.forEach((s,i)=>{
-const p=point(i,radius);
-svg+='<line x1="'+cx+'" y1="'+cy+'" x2="'+p[0]+'" y2="'+p[1]+'" stroke="#ffffff" stroke-width="2"/>';
-});
-
-/* Небольшой аккуратный центр */
-svg+='<circle cx="'+cx+'" cy="'+cy+'" r="4" fill="#fffaf8"/>';
-svg+='</svg>';
-
-chart.innerHTML=svg;
-}
-
-/* ВКЛАДКИ */
 function showTab(name){
-["tasks","materials","trackers","notes"].forEach(tab=>{
-$(tab+"Panel").classList.toggle("hidden",tab!==name);
-$("tab"+tab[0].toUpperCase()+tab.slice(1)).className=tab===name?"active":"secondary";
-});
+["tasks","materials","trackers","notes"].forEach(t=>{$(t+"Panel").classList.toggle("hidden",t!==name);$("tab"+t[0].toUpperCase()+t.slice(1)).className=t===name?"active":"secondary"});
 }
 
 /* ЗАДАЧИ */
 async function addTask(){
-const title=$("taskTitle").value.trim();
-if(!title)return alert("Напиши задачу.");
-if(!currentGoal)return;
-const {error}=await client.from("tasks").insert({
-goal_id:currentGoal.id,user_id:currentUser.id,title,due_date:$("taskDate").value||null
-});
+const title=$("taskTitle").value.trim();if(!title)return alert("Напиши задачу.");if(!currentGoal)return;
+const {error}=await client.from("tasks").insert({goal_id:currentGoal.id,user_id:currentUser.id,title,due_date:$("taskDate").value||null});
 if(error)return alert("Ошибка: "+error.message);
-$("taskTitle").value="";$("taskDate").value="";
-await loadTasks();
+$("taskTitle").value="";$("taskDate").value="";await loadTasks();
 }
-
 async function loadTasks(){
 if(!currentGoal||!currentUser)return;
-
-const goalId=currentGoal.id;
-const userId=currentUser.id;
-const list=$("tasksList");
-
-list.textContent="Загружаем...";
-
-const {data,error}=await client
-.from("tasks")
-.select("*")
-.eq("goal_id",goalId)
-.eq("user_id",userId)
-.order("created_at",{ascending:false});
-
-if(error){
-list.textContent="Ошибка: "+error.message;
-return;
-}
-
-if(!currentGoal||currentGoal.id!==goalId)return;
-
+const id=currentGoal.id,list=$("tasksList");list.textContent="Загружаем...";
+const {data,error}=await client.from("tasks").select("*").eq("goal_id",id).eq("user_id",currentUser.id).order("created_at",{ascending:false});
+if(error){list.textContent="Ошибка: "+error.message;return}
+if(!currentGoal||currentGoal.id!==id)return;
 list.innerHTML="";
-
 (data||[]).forEach(task=>{
-const item=document.createElement("div");
-item.className="item";
-
-const label=document.createElement("label");
-const check=document.createElement("input");
-
-check.type="checkbox";
-check.checked=task.is_completed;
-check.style.width="auto";
-check.onchange=()=>toggleTask(task.id,check.checked);
-
-const text=document.createElement("span");
-text.textContent=" "+task.title;
-
-if(task.is_completed){
-text.style.textDecoration="line-through";
-}
-
-label.append(check,text);
-item.appendChild(label);
-
-if(task.due_date){
-const date=document.createElement("div");
-date.className="small";
-date.textContent="Срок: "+task.due_date;
-item.appendChild(date);
-}
-
-const del=document.createElement("button");
-del.className="danger";
-del.textContent="Удалить";
-del.onclick=()=>deleteTask(task.id);
-
-item.appendChild(del);
-list.appendChild(item);
+const item=document.createElement("div");item.className="item";const label=document.createElement("label"),check=document.createElement("input");
+check.type="checkbox";check.checked=task.is_completed;check.style.width="auto";check.onchange=()=>toggleTask(task.id,check.checked);
+const text=document.createElement("span");text.textContent=" "+task.title;if(task.is_completed)text.style.textDecoration="line-through";
+label.append(check,text);item.append(label);
+if(task.due_date){const date=document.createElement("div");date.className="small";date.textContent="Срок: "+task.due_date;item.append(date)}
+const del=document.createElement("button");del.className="danger";del.textContent="Удалить";del.onclick=()=>deleteTask(task.id);item.append(del);list.append(item);
 });
-
-if(!data||!data.length){
-list.textContent="Задач пока нет.";
-}
-
+if(!data||!data.length)list.textContent="Задач пока нет.";
 await refreshGoalProgress();
 }
-
 async function toggleTask(id,checked){
 const {error}=await client.from("tasks").update({is_completed:checked}).eq("id",id).eq("user_id",currentUser.id);
-if(error)alert(error.message);else await loadTasks();
+if(error)alert(error.message);else{await loadTasks();if(currentPage==="plan")await loadPlanPage()}
 }
 async function deleteTask(id){
 const {error}=await client.from("tasks").delete().eq("id",id).eq("user_id",currentUser.id);
-if(error)alert(error.message);else await loadTasks();
+if(error)alert(error.message);else{await loadTasks();if(currentPage==="plan")await loadPlanPage()}
 }
 
-/* МАТЕРИАЛЫ */
+/* ПЛАН — АГРЕГАЦИЯ ЗАДАЧ ИЗ ВСЕХ ЦЕЛЕЙ */
+function renderPlanTask(task,goal){
+const row=document.createElement("div");row.className="global-task";
+const check=document.createElement("input");check.type="checkbox";check.checked=!!task.is_completed;
+check.onchange=async()=>{const {error}=await client.from("tasks").update({is_completed:check.checked}).eq("id",task.id).eq("user_id",currentUser.id);if(error){alert(error.message);check.checked=!check.checked;return}await calculateAllProgress();await loadPlanPage();if(currentGoal&&currentGoal.id===task.goal_id)await loadTasks()};
+const main=document.createElement("div");main.className="global-task-main";
+const title=document.createElement("div");title.className="global-task-title"+(task.is_completed?" done":"");title.textContent=task.title;
+const meta=document.createElement("div");meta.className="global-task-meta";meta.textContent=goal?(goal.category||"Цель")+" · "+goal.title:"Цель";
+main.append(title,meta);
+if(task.due_date){const date=document.createElement("div");const overdue=!task.is_completed&&task.due_date<dateString(new Date());date.className="global-task-date"+(overdue?" overdue":"");date.textContent=(overdue?"Просрочено · ":"Срок · ")+task.due_date;main.append(date)}
+row.append(check,main);return row;
+}
+async function loadPlanPage(){
+if(!currentUser)return;
+["planOverdue","planUpcoming","planNoDate","planCompleted"].forEach(id=>$(id).innerHTML='<div class="small">Загружаем...</div>');
+try{
+const [{data:goals,error:ge},{data:tasks,error:te}]=await Promise.all([
+client.from("goals").select("id,title,category").eq("user_id",currentUser.id),
+client.from("tasks").select("*").eq("user_id",currentUser.id).order("due_date",{ascending:true})
+]);
+if(ge)throw ge;if(te)throw te;
+const gs=goals||[],ts=tasks||[],map={};gs.forEach(g=>map[g.id]=g);
+const today=dateString(new Date());
+const completed=ts.filter(t=>t.is_completed),overdue=ts.filter(t=>!t.is_completed&&t.due_date&&t.due_date<today);
+const upcoming=ts.filter(t=>!t.is_completed&&t.due_date&&t.due_date>=today);
+const noDate=ts.filter(t=>!t.is_completed&&!t.due_date);
+$("planTotal").textContent=ts.length;$("planDone").textContent=completed.length;$("planRemaining").textContent=ts.length-completed.length;
+const groups=[["planOverdue",overdue],["planUpcoming",upcoming],["planNoDate",noDate],["planCompleted",completed]];
+groups.forEach(([id,items])=>{
+const el=$(id);el.innerHTML="";
+if(!items.length){el.innerHTML='<div class="empty-state">Пока пусто.</div>';return}
+items.forEach(t=>el.appendChild(renderPlanTask(t,map[t.goal_id])));
+});
+}catch(e){["planOverdue","planUpcoming","planNoDate","planCompleted"].forEach(id=>$(id).textContent="Ошибка загрузки: "+e.message)}
+}
+
+/* МАТЕРИАЛЫ И ИКОНКИ ПЛАТФОРМ */
+function getMaterialPlatform(raw){
+if(!raw)return {name:"Материал",symbol:"✧",kind:"generic"};
+try{
+const host=new URL(raw).hostname.toLowerCase().replace(/^www\./,"");
+if(host==="youtube.com"||host==="youtu.be"||host.endsWith(".youtube.com"))return{name:"YouTube",symbol:"▶",kind:"youtube"};
+if(host==="instagram.com"||host.endsWith(".instagram.com"))return{name:"Instagram",symbol:"◎",kind:"instagram"};
+if(host==="tiktok.com"||host.endsWith(".tiktok.com"))return{name:"TikTok",symbol:"♪",kind:"tiktok"};
+if(host==="pinterest.com"||host==="pin.it"||host.endsWith(".pinterest.com"))return{name:"Pinterest",symbol:"P",kind:"pinterest"};
+return{name:host,symbol:"↗",kind:"generic"};
+}catch(e){return{name:"Материал",symbol:"✧",kind:"generic"}}
+}
 async function addMaterial(){
 const title=$("materialTitle").value.trim(),url=$("materialUrl").value.trim(),note=$("materialNote").value.trim();
 if(!title)return alert("Добавь название материала.");
-if(url&&!/^https?:\/\//i.test(url))return alert("Ссылка должна начинаться с https:// или http://");
-const {error}=await client.from("goal_materials").insert({
-goal_id:currentGoal.id,user_id:currentUser.id,title,url:url||null,note:note||null
-});
+let safeUrl=null;
+if(url){try{const u=new URL(url);if(!["http:","https:"].includes(u.protocol))throw new Error();safeUrl=u.href}catch(e){return alert("Проверь ссылку. Используй полный адрес с https://")}}
+const {error}=await client.from("goal_materials").insert({goal_id:currentGoal.id,user_id:currentUser.id,title,url:safeUrl,note:note||null});
 if(error)return alert("Ошибка: "+error.message);
-$("materialTitle").value="";$("materialUrl").value="";$("materialNote").value="";
-await loadMaterials();
+$("materialTitle").value="";$("materialUrl").value="";$("materialNote").value="";await loadMaterials();
 }
 async function loadMaterials(){
+if(!currentGoal||!currentUser)return;
 const list=$("materialsList");list.textContent="Загружаем...";
-const {data,error}=await client.from("goal_materials").select("*")
-.eq("goal_id",currentGoal.id).eq("user_id",currentUser.id).order("created_at",{ascending:false});
+const {data,error}=await client.from("goal_materials").select("*").eq("goal_id",currentGoal.id).eq("user_id",currentUser.id).order("created_at",{ascending:false});
 if(error){list.textContent="Ошибка: "+error.message;return}
-list.innerHTML="";
-if(!data.length){list.textContent="Материалов пока нет.";return}
+list.innerHTML="";if(!data||!data.length){list.textContent="Материалов пока нет.";return}
 data.forEach(m=>{
-const item=document.createElement("div");item.className="item";
-const title=document.createElement("strong");title.textContent=m.title;item.appendChild(title);
-if(m.note){const note=document.createElement("p");note.className="small";note.textContent=m.note;item.appendChild(note)}
-if(m.url){const link=document.createElement("a");link.href=m.url;link.target="_blank";link.rel="noopener noreferrer";link.textContent="Открыть ссылку";item.appendChild(link)}
-const del=document.createElement("button");del.className="danger";del.textContent="Удалить";del.onclick=()=>deleteMaterial(m.id);
-item.appendChild(del);list.appendChild(item);
+const item=document.createElement("div");item.className="material-card";
+const platform=getMaterialPlatform(m.url);
+const logo=document.createElement("div");logo.className="material-logo "+platform.kind;logo.textContent=platform.symbol;
+const info=document.createElement("div");info.className="material-info";
+const title=document.createElement("strong");title.textContent=m.title;info.append(title);
+const label=document.createElement("small");label.textContent=platform.name;info.append(label);
+if(m.note){const note=document.createElement("small");note.textContent=m.note;info.append(note)}
+if(m.url){const link=document.createElement("a");link.href=m.url;link.target="_blank";link.rel="noopener noreferrer";link.textContent="Открыть материал";info.append(link)}
+const del=document.createElement("button");del.className="danger material-delete";del.textContent="Удалить";del.onclick=()=>deleteMaterial(m.id);
+item.append(logo,info,del);list.append(item);
 });
 }
 async function deleteMaterial(id){
@@ -1167,22 +849,20 @@ const title=$("trackerTitle").value.trim(),value=Number($("trackerValue").value)
 if(!title||$("trackerValue").value==="")return alert("Заполни название и значение.");
 const {error}=await client.from("trackers").insert({user_id:currentUser.id,goal_id:currentGoal.id,title,value});
 if(error)return alert("Ошибка: "+error.message);
-$("trackerTitle").value="";$("trackerValue").value="";
-await loadTrackers();
+$("trackerTitle").value="";$("trackerValue").value="";await loadTrackers();
 }
 async function loadTrackers(){
+if(!currentGoal||!currentUser)return;
 const list=$("trackersList");list.textContent="Загружаем...";
-const {data,error}=await client.from("trackers").select("*")
-.eq("goal_id",currentGoal.id).eq("user_id",currentUser.id).order("recorded_at",{ascending:false});
+const {data,error}=await client.from("trackers").select("*").eq("goal_id",currentGoal.id).eq("user_id",currentUser.id).order("recorded_at",{ascending:false});
 if(error){list.textContent="Ошибка: "+error.message;return}
-list.innerHTML="";
-if(!data.length){list.textContent="Записей пока нет.";return}
+list.innerHTML="";if(!data||!data.length){list.textContent="Записей пока нет.";return}
 data.forEach(t=>{
 const item=document.createElement("div");item.className="item";
 const title=document.createElement("strong");title.textContent=t.title+": "+t.value;
 const date=document.createElement("div");date.className="small";date.textContent=t.recorded_at||"";
 const del=document.createElement("button");del.className="danger";del.textContent="Удалить";del.onclick=()=>deleteTracker(t.id);
-item.append(title,date,del);list.appendChild(item);
+item.append(title,date,del);list.append(item);
 });
 }
 async function deleteTracker(id){
@@ -1192,45 +872,29 @@ if(error)alert(error.message);else loadTrackers();
 
 /* ЗАМЕТКИ */
 function cancelNoteEdit(){
-editingNoteId=null;
-if(!$("noteTitle"))return;
-$("noteTitle").value="";$("noteContent").value="";
-$("saveNoteButton").textContent="Сохранить заметку";
-$("cancelNoteButton").classList.add("hidden");
+editingNoteId=null;if(!$("noteTitle"))return;$("noteTitle").value="";$("noteContent").value="";
+$("saveNoteButton").textContent="Сохранить заметку";$("cancelNoteButton").classList.add("hidden");
 }
 function startNoteEdit(note){
 editingNoteId=note.id;$("noteTitle").value=note.title||"";$("noteContent").value=note.content||"";
-$("saveNoteButton").textContent="Сохранить изменения";
-$("cancelNoteButton").classList.remove("hidden");
+$("saveNoteButton").textContent="Сохранить изменения";$("cancelNoteButton").classList.remove("hidden");
 $("notesMessage").textContent="Режим редактирования. Внеси изменения и сохрани.";
 $("noteTitle").scrollIntoView({behavior:"smooth",block:"center"});$("noteTitle").focus();
 }
 async function saveNote(){
 const title=$("noteTitle").value.trim(),content=$("noteContent").value;
-if(!title)return alert("Напиши название заметки.");
-if(!content.trim())return alert("Добавь текст заметки.");
-$("saveNoteButton").disabled=true;$("notesMessage").textContent="Сохраняем...";
-let result;
-if(editingNoteId){
-result=await client.from("goal_notes").update({title,content,updated_at:new Date().toISOString()})
-.eq("id",editingNoteId).eq("goal_id",currentGoal.id).eq("user_id",currentUser.id);
-}else{
-result=await client.from("goal_notes").insert({user_id:currentUser.id,goal_id:currentGoal.id,title,content});
-}
-$("saveNoteButton").disabled=false;
-if(result.error){$("notesMessage").textContent="Ошибка: "+result.error.message;return}
-cancelNoteEdit();$("notesMessage").textContent="Заметка сохранена!";
-await loadNotes();
+if(!title)return alert("Напиши название заметки.");if(!content.trim())return alert("Добавь текст заметки.");
+$("saveNoteButton").disabled=true;$("notesMessage").textContent="Сохраняем...";let result;
+if(editingNoteId)result=await client.from("goal_notes").update({title,content,updated_at:new Date().toISOString()}).eq("id",editingNoteId).eq("goal_id",currentGoal.id).eq("user_id",currentUser.id);
+else result=await client.from("goal_notes").insert({user_id:currentUser.id,goal_id:currentGoal.id,title,content});
+$("saveNoteButton").disabled=false;if(result.error){$("notesMessage").textContent="Ошибка: "+result.error.message;return}
+cancelNoteEdit();$("notesMessage").textContent="Заметка сохранена!";await loadNotes();
 }
 async function loadNotes(){
-const list=$("notesList");
-if(!list||!currentGoal||!currentUser)return;
-list.textContent="Загружаем заметки...";
-const {data,error}=await client.from("goal_notes").select("*")
-.eq("goal_id",currentGoal.id).eq("user_id",currentUser.id).order("updated_at",{ascending:false});
+const list=$("notesList");if(!list||!currentGoal||!currentUser)return;list.textContent="Загружаем заметки...";
+const {data,error}=await client.from("goal_notes").select("*").eq("goal_id",currentGoal.id).eq("user_id",currentUser.id).order("updated_at",{ascending:false});
 if(error){list.textContent="Ошибка загрузки заметок: "+error.message;return}
-list.innerHTML="";
-if(!data||!data.length){list.textContent="Пока нет заметок. Создай первую выше!";return}
+list.innerHTML="";if(!data||!data.length){list.textContent="Пока нет заметок. Создай первую выше!";return}
 data.forEach(note=>{
 const card=document.createElement("div");card.className="note-card";
 const heading=document.createElement("h3");heading.textContent=note.title;
@@ -1238,23 +902,20 @@ const content=document.createElement("div");content.className="note-content";con
 const actions=document.createElement("div");actions.className="note-actions";
 const edit=document.createElement("button");edit.className="secondary";edit.textContent="Редактировать";edit.onclick=()=>startNoteEdit(note);
 const del=document.createElement("button");del.className="danger";del.textContent="Удалить";del.onclick=()=>deleteNote(note.id);
-actions.append(edit,del);card.append(heading,content,actions);list.appendChild(card);
+actions.append(edit,del);card.append(heading,content,actions);list.append(card);
 });
 }
 async function deleteNote(id){
 if(!confirm("Удалить эту заметку?"))return;
 const {error}=await client.from("goal_notes").delete().eq("id",id).eq("goal_id",currentGoal.id).eq("user_id",currentUser.id);
-if(error){alert("Не удалось удалить заметку: "+error.message);return}
-if(editingNoteId===id)cancelNoteEdit();
-$("notesMessage").textContent="Заметка удалена.";
-await loadNotes();
+if(error)return alert("Не удалось удалить заметку: "+error.message);
+if(editingNoteId===id)cancelNoteEdit();$("notesMessage").textContent="Заметка удалена.";await loadNotes();
 }
 
 /* ПРИВЫЧКИ */
 function changeHabitWeek(delta){habitWeekStart=addDays(habitWeekStart,delta*7);loadHabits()}
 async function addHabit(){
-const title=$("habitTitle").value.trim();
-if(!title)return alert("Напиши название привычки.");
+const title=$("habitTitle").value.trim();if(!title)return alert("Напиши название привычки.");
 if(!currentUser||!currentGoal)return;
 const {error}=await client.from("habits").insert({user_id:currentUser.id,goal_id:currentGoal.id,title});
 if(error)return alert("Не удалось добавить привычку: "+error.message);
@@ -1266,157 +927,136 @@ const {error}=await client.from("habits").delete().eq("id",id).eq("user_id",curr
 if(error)alert("Не удалось удалить привычку: "+error.message);else await loadHabits();
 }
 async function toggleHabitDay(habitId,date,isChecked){
-if(!currentUser||!currentGoal)return;
-let result;
-if(isChecked){
-result=await client.from("habit_checks").upsert(
-{user_id:currentUser.id,habit_id:habitId,checked_date:date},
-{onConflict:"habit_id,checked_date",ignoreDuplicates:true}
-);
-}else{
-result=await client.from("habit_checks").delete().eq("user_id",currentUser.id).eq("habit_id",habitId).eq("checked_date",date);
-}
+if(!currentUser||!currentGoal)return;let result;
+if(isChecked)result=await client.from("habit_checks").upsert({user_id:currentUser.id,habit_id:habitId,checked_date:date},{onConflict:"habit_id,checked_date",ignoreDuplicates:true});
+else result=await client.from("habit_checks").delete().eq("user_id",currentUser.id).eq("habit_id",habitId).eq("checked_date",date);
 if(result.error){alert("Не удалось сохранить отметку: "+result.error.message);return}
-await loadHabits();
+await loadHabits();if(currentPage==="growth")await loadGrowthPage();
 }
 async function loadHabits(){
-const container=$("habitsCalendar");
-if(!container||!currentGoal||!currentUser)return;
-const weekStart=new Date(habitWeekStart);
-const weekDates=Array.from({length:7},(_,i)=>addDays(weekStart,i));
-const weekEnd=weekDates[6];
-$("habitWeekLabel").textContent=formatShort(weekStart)+" — "+formatShort(weekEnd);
+const container=$("habitsCalendar");if(!container||!currentGoal||!currentUser)return;
+const weekDates=Array.from({length:7},(_,i)=>addDays(habitWeekStart,i));
+$("habitWeekLabel").textContent=formatShort(weekDates[0])+" — "+formatShort(weekDates[6]);
 container.innerHTML='<p class="small">Загружаем привычки...</p>';
-const {data:habits,error:habitsError}=await client.from("habits")
-.select("id,title,created_at").eq("goal_id",currentGoal.id).eq("user_id",currentUser.id).order("created_at",{ascending:true});
-if(habitsError){container.textContent="Ошибка загрузки привычек: "+habitsError.message;return}
+const {data:habits,error:he}=await client.from("habits").select("id,title,created_at").eq("goal_id",currentGoal.id).eq("user_id",currentUser.id).order("created_at",{ascending:true});
+if(he){container.textContent="Ошибка загрузки привычек: "+he.message;return}
 if(!habits||!habits.length){container.innerHTML='<div class="habit-empty">Пока нет привычек. Добавь первую выше!</div>';return}
-const {data:checks,error:checksError}=await client.from("habit_checks").select("habit_id,checked_date").eq("user_id",currentUser.id);
-if(checksError){container.textContent="Ошибка загрузки отметок: "+checksError.message;return}
-const allChecks=checks||[];
-const checkedSet=new Set(allChecks.map(c=>c.habit_id+"|"+c.checked_date));
-const today=new Date(),todayString=dateString(today);
-const monthStart=new Date(today.getFullYear(),today.getMonth(),1);
-const yearStart=new Date(today.getFullYear(),0,1);
-let totalWeekChecks=0;
-const totalPossible=habits.length*7;
-container.innerHTML="";
-habits.forEach(habit=>{
+const {data:checks,error:ce}=await client.from("habit_checks").select("habit_id,checked_date").eq("user_id",currentUser.id);
+if(ce){container.textContent="Ошибка загрузки отметок: "+ce.message;return}
+const all=checks||[],set=new Set(all.map(c=>c.habit_id+"|"+c.checked_date));
+const today=new Date(),todayStr=dateString(today),monthStart=new Date(today.getFullYear(),today.getMonth(),1),yearStart=new Date(today.getFullYear(),0,1);
+let totalWeek=0;container.innerHTML="";
+habits.forEach(h=>{
 const row=document.createElement("div");row.className="habit-row";
 const head=document.createElement("div");head.className="habit-row-title";
-const name=document.createElement("strong");name.textContent=habit.title;
-const del=document.createElement("button");del.className="danger";del.textContent="Удалить";del.onclick=()=>deleteHabit(habit.id);
-head.append(name,del);row.appendChild(head);
-const days=document.createElement("div");days.className="habit-days";
-let weekCount=0;
+const name=document.createElement("strong");name.textContent=h.title;
+const del=document.createElement("button");del.className="danger";del.textContent="Удалить";del.onclick=()=>deleteHabit(h.id);
+head.append(name,del);row.append(head);
+const days=document.createElement("div");days.className="habit-days";let weekCount=0;
 weekDates.forEach((date,i)=>{
-const dateKey=dateString(date),checked=checkedSet.has(habit.id+"|"+dateKey);
-if(checked)weekCount++;
+const key=dateString(date),checked=set.has(h.id+"|"+key);if(checked)weekCount++;
 const col=document.createElement("div");col.className="habit-day-col";
-const dayName=document.createElement("div");dayName.className="habit-day-name";dayName.textContent=["Пн","Вт","Ср","Чт","Пт","Сб","Вс"][i];
-const dayDate=document.createElement("div");dayDate.className="habit-day-date";dayDate.textContent=date.getDate();
-const btn=document.createElement("button");btn.className="habit-check"+(checked?" checked":"");btn.textContent=checked?"✓":"";
-btn.setAttribute("aria-label",dateKey+(checked?", выполнено":", не выполнено"));
-btn.onclick=()=>toggleHabitDay(habit.id,dateKey,!checked);
-col.append(dayName,dayDate,btn);days.appendChild(col);
+const dn=document.createElement("div");dn.className="habit-day-name";dn.textContent=["Пн","Вт","Ср","Чт","Пт","Сб","Вс"][i];
+const dd=document.createElement("div");dd.className="habit-day-date";dd.textContent=date.getDate();
+const btn=document.createElement("button");btn.className="habit-check"+(checked?" checked":"");btn.textContent=checked?"✓":"";btn.onclick=()=>toggleHabitDay(h.id,key,!checked);
+col.append(dn,dd,btn);days.append(col);
 });
-totalWeekChecks+=weekCount;row.appendChild(days);
-const weekStats=document.createElement("div");weekStats.className="habit-stats";
-weekStats.textContent=weekCount+" из 7 дней · "+Math.round(weekCount/7*100)+"% за неделю";row.appendChild(weekStats);
-const habitChecks=allChecks.filter(c=>c.habit_id===habit.id);
-const monthChecks=habitChecks.filter(c=>c.checked_date>=dateString(monthStart)&&c.checked_date<=todayString).length;
-const yearChecks=habitChecks.filter(c=>c.checked_date>=dateString(yearStart)&&c.checked_date<=todayString).length;
-const createdDate=habit.created_at?new Date(habit.created_at):yearStart;
-const monthActiveStart=createdDate>monthStart?createdDate:monthStart;
-const yearActiveStart=createdDate>yearStart?createdDate:yearStart;
-const monthDays=Math.max(1,dateDifference(monthActiveStart,today));
-const yearDays=Math.max(1,dateDifference(yearActiveStart,today));
-const monthPercent=Math.min(100,Math.round(monthChecks/monthDays*100));
-const yearPercent=Math.min(100,Math.round(yearChecks/yearDays*100));
+totalWeek+=weekCount;row.append(days);
+const stats=document.createElement("div");stats.className="habit-stats";stats.textContent=weekCount+" из 7 дней · "+Math.round(weekCount/7*100)+"% за неделю";row.append(stats);
+const own=all.filter(c=>c.habit_id===h.id),monthCount=own.filter(c=>c.checked_date>=dateString(monthStart)&&c.checked_date<=todayStr).length,yearCount=own.filter(c=>c.checked_date>=dateString(yearStart)&&c.checked_date<=todayStr).length;
+const created=h.created_at?new Date(h.created_at):yearStart;
+const md=Math.max(1,dateDifference(created>monthStart?created:monthStart,today)),yd=Math.max(1,dateDifference(created>yearStart?created:yearStart,today));
 const periods=document.createElement("div");periods.className="habit-periods";
-const periodTitle=document.createElement("h3");periodTitle.textContent="Мои результаты";periods.appendChild(periodTitle);
-const monthLine=document.createElement("div");monthLine.className="habit-period-line";
-monthLine.innerHTML="<span>Этот месяц</span><strong>"+monthChecks+" дней · "+monthPercent+"%</strong>";
-const yearLine=document.createElement("div");yearLine.className="habit-period-line";
-yearLine.innerHTML="<span>С начала года</span><strong>"+yearChecks+" дней · "+yearPercent+"%</strong>";
-periods.append(monthLine,yearLine);row.appendChild(periods);container.appendChild(row);
+const pt=document.createElement("h3");pt.textContent="Мои результаты";periods.append(pt);
+[["Этот месяц",monthCount,Math.min(100,Math.round(monthCount/md))],["С начала года",yearCount,Math.min(100,Math.round(yearCount/yd))]].forEach(x=>{
+const line=document.createElement("div");line.className="habit-period-line";
+const a=document.createElement("span");a.textContent=x[0];const b=document.createElement("strong");b.textContent=x[1]+" дней · "+x[2]+"%";line.append(a,b);periods.append(line);
 });
+row.append(periods);container.append(row);
+});
+const possible=habits.length*7,p=possible?Math.round(totalWeek/possible*100):0;
 const summary=document.createElement("div");summary.className="habit-summary";
-const summaryTitle=document.createElement("strong");summaryTitle.textContent="Общий результат за неделю";
-const summaryNumber=document.createElement("div");summaryNumber.className="habit-summary-number";
-const percent=totalPossible?Math.round(totalWeekChecks/totalPossible*100):0;
-summaryNumber.textContent=totalWeekChecks+" из "+totalPossible+" · "+percent+"%";
-const bar=document.createElement("div");bar.className="habit-progress";
-const fill=document.createElement("div");fill.style.width=percent+"%";bar.appendChild(fill);
-summary.append(summaryTitle,summaryNumber,bar);container.insertBefore(summary,container.firstChild);
+const st=document.createElement("strong");st.textContent="Общий результат за неделю";
+const num=document.createElement("div");num.className="habit-summary-number";num.textContent=totalWeek+" из "+possible+" · "+p+"%";
+const bar=document.createElement("div");bar.className="habit-progress";const fill=document.createElement("div");fill.style.width=p+"%";bar.append(fill);
+summary.append(st,num,bar);container.insertBefore(summary,container.firstChild);
+}
+
+/* РОСТ: ОБЩИЕ ТРЕКЕРЫ, ПРИВЫЧКИ, ИТОГИ */
+async function loadGrowthPage(){
+if(!currentUser)return;
+$("growthTrackers").textContent="Загружаем показатели...";$("growthHabits").textContent="Загружаем привычки...";
+try{
+const [{data:goals,error:ge},{data:trackers,error:te},{data:habits,error:he},{data:checks,error:ce}]=await Promise.all([
+client.from("goals").select("id,title,category").eq("user_id",currentUser.id),
+client.from("trackers").select("*").eq("user_id",currentUser.id).order("recorded_at",{ascending:false}).limit(100),
+client.from("habits").select("*").eq("user_id",currentUser.id).order("created_at",{ascending:false}),
+client.from("habit_checks").select("habit_id,checked_date").eq("user_id",currentUser.id)
+]);
+if(ge)throw ge;if(te)throw te;if(he)throw he;if(ce)throw ce;
+const goalMap={};(goals||[]).forEach(g=>goalMap[g.id]=g);
+const trackerBox=$("growthTrackers");trackerBox.innerHTML="";
+if(!trackers||!trackers.length)trackerBox.innerHTML='<div class="empty-state">Пока нет записей. Добавь первый трекер внутри любой цели.</div>';
+else trackers.forEach(t=>{
+const card=document.createElement("div");card.className="global-stat";
+const left=document.createElement("div");left.innerHTML="<strong>"+escapeHTML(t.title)+"</strong><div class='small'>"+escapeHTML(goalMap[t.goal_id]?.title||"Цель")+"</div>";
+const right=document.createElement("strong");right.textContent=t.value;card.append(left,right);trackerBox.append(card);
+});
+const habitBox=$("growthHabits");habitBox.innerHTML="";
+if(!habits||!habits.length)habitBox.innerHTML='<div class="empty-state">Пока нет привычек. Создай привычку внутри любой цели.</div>';
+else{
+const today=dateString(new Date()),weekStart=getMonday(new Date()),weekStartStr=dateString(weekStart),allChecks=checks||[];
+habits.forEach(h=>{
+const own=allChecks.filter(c=>c.habit_id===h.id),week=own.filter(c=>c.checked_date>=weekStartStr&&c.checked_date<=today).length;
+const card=document.createElement("div");card.className="global-stat";
+const left=document.createElement("div");left.innerHTML="<strong>"+escapeHTML(h.title)+"</strong><div class='small'>"+escapeHTML(goalMap[h.goal_id]?.title||"Цель")+"</div>";
+const right=document.createElement("strong");right.textContent=week+" / 7 за неделю";card.append(left,right);habitBox.append(card);
+});
+}
+await loadGrowthRecap("week");
+}catch(e){$("growthTrackers").textContent="Не удалось загрузить показатели: "+e.message;$("growthHabits").textContent="Не удалось загрузить привычки: "+e.message}
 }
 
 /* НЕДЕЛЬНЫЕ И МЕСЯЧНЫЕ ИТОГИ */
-async function loadRecap(period){
-recapPeriod=period;
-$("recapWeek").className=period==="week"?"":"secondary";
-$("recapMonth").className=period==="month"?"":"secondary";
-const result=$("recapResult");
-result.textContent="Собираем данные...";
-if(!currentUser)return;
+async function loadRecap(period){recapPeriod=period;await buildRecap(period,$("recapResult"),$("recapWeek"),$("recapMonth"))}
+async function loadGrowthRecap(period){await buildRecap(period,$("growthRecap"),$("growthWeek"),$("growthMonth"))}
+async function buildRecap(period,result,weekButton,monthButton){
+weekButton.className=period==="week"?"":"secondary";monthButton.className=period==="month"?"":"secondary";
+result.textContent="Собираем данные...";if(!currentUser)return;
 const now=new Date(),start=new Date(now);
-if(period==="week"){
-start.setDate(now.getDate()-((now.getDay()+6)%7));start.setHours(0,0,0,0);
-}else{
-start.setDate(1);start.setHours(0,0,0,0);
-}
+if(period==="week"){start.setDate(now.getDate()-((now.getDay()+6)%7));start.setHours(0,0,0,0)}
+else{start.setDate(1);start.setHours(0,0,0,0)}
 try{
-const [{data:goals,error:gError},{data:tasks,error:tError},{data:checks,error:cError},{data:trackers,error:rError}]=await Promise.all([
+const [{data:goals,error:ge},{data:tasks,error:te},{data:checks,error:ce},{data:trackers,error:re}]=await Promise.all([
 client.from("goals").select("id,title,created_at,category,progress").eq("user_id",currentUser.id),
 client.from("tasks").select("id,title,created_at,is_completed").eq("user_id",currentUser.id),
 client.from("habit_checks").select("checked_date").eq("user_id",currentUser.id).gte("checked_date",dateString(start)).lte("checked_date",dateString(now)),
 client.from("trackers").select("id,title,value,recorded_at").eq("user_id",currentUser.id).gte("recorded_at",start.toISOString()).lte("recorded_at",now.toISOString())
 ]);
-if(gError)throw gError;if(tError)throw tError;if(cError)throw cError;if(rError)throw rError;
-const createdGoals=(goals||[]).filter(g=>g.created_at&&new Date(g.created_at)>=start);
-const createdTasks=(tasks||[]).filter(t=>t.created_at&&new Date(t.created_at)>=start);
-const completedNow=(tasks||[]).filter(t=>t.is_completed===true);
+if(ge)throw ge;if(te)throw te;if(ce)throw ce;if(re)throw re;
+const newGoals=(goals||[]).filter(g=>g.created_at&&new Date(g.created_at)>=start);
+const newTasks=(tasks||[]).filter(t=>t.created_at&&new Date(t.created_at)>=start);
+const completed=(tasks||[]).filter(t=>t.is_completed===true);
 const completedGoals=(goals||[]).filter(g=>Number(g.progress)>=100);
-result.textContent=
-"Твои итоги за "+(period==="week"?"неделю":"месяц")+":\n\n"+
-"Новых целей: "+createdGoals.length+"\n"+
-"Создано задач: "+createdTasks.length+"\n"+
-"Выполненных задач сейчас: "+completedNow.length+"\n"+
-"Целей со 100% прогрессом: "+completedGoals.length+"\n"+
-"Отметок привычек за период: "+(checks||[]).length+"\n"+
-"Новых записей трекеров: "+(trackers||[]).length+
-"\n\n"+
-"Важно: в текущей базе нет даты выполнения задачи. Поэтому количество выполненных задач показывает их текущее состояние, а не только выбранный период.";
-}catch(error){
-result.textContent="Не удалось загрузить итоги: "+error.message;
-}
+result.textContent="Твои итоги за "+(period==="week"?"неделю":"месяц")+":\n\n"+
+"Новых целей: "+newGoals.length+"\nСоздано задач: "+newTasks.length+
+"\nВыполненных задач сейчас: "+completed.length+
+"\nЦелей со 100% прогрессом: "+completedGoals.length+
+"\nОтметок привычек за период: "+(checks||[]).length+
+"\nНовых записей трекеров: "+(trackers||[]).length+
+"\n\nВажно: в текущей базе нет даты выполнения задачи. Поэтому количество выполненных задач показывает их текущее состояние, а не только выбранный период.";
+}catch(e){result.textContent="Не удалось загрузить итоги: "+e.message}
 }
 
 /* ИИ-ПОМОЩНИК */
 async function runAIAnalysis(){
-const output=$("aiResult");
-output.textContent="Проверяем подключение ИИ...";
+const output=$("aiResult");output.textContent="Проверяем подключение ИИ...";
 try{
-const {data:{session}}=await client.auth.getSession();
-if(!session){output.textContent="Сначала войди в аккаунт.";return}
-const response=await fetch(SUPABASE_URL+"/functions/v1/ajar-ai",{
-method:"POST",
-headers:{
-"Content-Type":"application/json",
-"Authorization":"Bearer "+session.access_token,
-"apikey":SUPABASE_KEY
-},
-body:JSON.stringify({action:"analyze"})
-});
-if(!response.ok){
-output.textContent="ИИ пока не подключён. Для его работы нужно создать защищённую Supabase Edge Function ajar-ai. Секретный ключ ИИ нельзя хранить в этом HTML.";
-return;
-}
-const data=await response.json();
-output.textContent=data.analysis||data.message||"Сервер не вернул текст анализа.";
-}catch(error){
-output.textContent="ИИ пока не подключён. Нужна серверная настройка Supabase.";
-}
+const {data:{session}}=await client.auth.getSession();if(!session){output.textContent="Сначала войди в аккаунт.";return}
+const response=await fetch(SUPABASE_URL+"/functions/v1/ajar-ai",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+session.access_token,"apikey":SUPABASE_KEY},body:JSON.stringify({action:"analyze"})});
+if(!response.ok){output.textContent="ИИ пока не подключён. Для его работы нужно создать защищённую Supabase Edge Function ajar-ai. Секретный ключ ИИ нельзя хранить в этом HTML.";return}
+const data=await response.json();output.textContent=data.analysis||data.message||"Сервер не вернул текст анализа.";
+}catch(e){output.textContent="ИИ пока не подключён. Нужна серверная настройка Supabase."}
 }
 </script>
 </body>
