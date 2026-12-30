@@ -27,8 +27,17 @@ button.danger{background:#fff0f0;color:#a44b5a}
 button:disabled{opacity:.5}
 .actions{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
 .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
-.area{background:var(--light);border-radius:15px;padding:14px 8px;text-align:center;color:var(--dark);font-size:14px}
+.area{background:var(--light);border-radius:15px;padding:14px 8px;text-align:center;color:var(--dark);font-size:14px;position:relative}
 .area span{display:block;font-size:24px;margin-bottom:5px}
+.area-manage{position:absolute;top:5px;right:5px;padding:5px 8px;font-size:11px;background:#fff;color:var(--dark)}
+.area-empty{grid-column:1/-1;text-align:center;padding:18px;color:var(--muted);font-size:13px}
+.area-editor{background:#fffafd;border:1px solid #f2dce5;border-radius:15px;padding:13px;margin-top:13px}
+.area-list-item{display:flex;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid #f3e5eb}
+.area-list-item:last-child{border:0}
+.area-list-name{flex:1;min-width:0}
+.area-list-name strong{display:block;color:var(--dark)}
+.area-list-name small{color:var(--muted)}
+.area-list-item button{padding:8px 10px;font-size:12px}
 .hidden{display:none!important}
 .goal{padding:13px 0;border-bottom:1px solid #f3e5eb}
 .goal:last-child{border:0}
@@ -43,7 +52,7 @@ button:disabled{opacity:.5}
 .back{margin:8px 0}
 a{color:var(--pink);overflow-wrap:anywhere}
 footer{text-align:center;color:var(--muted);font-size:11px;padding:20px}
-#message,#goalMessage,#notesMessage{font-size:13px;color:var(--dark);margin-top:8px}
+#message,#goalMessage,#notesMessage,#areasMessage{font-size:13px;color:var(--dark);margin-top:8px}
 .habit-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:17px 0}
 .habit-head button{padding:10px 15px}
 .habit-week-label{font-size:13px;font-weight:650;color:var(--dark);text-align:center;flex:1}
@@ -104,24 +113,37 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:20px}
 
 <section id="home">
 <h2>Мои сферы жизни</h2>
-<div class="grid">
-<div class="area"><span>♡</span>Здоровье</div>
-<div class="area"><span>✿</span>Красота</div>
-<div class="area"><span>⌂</span>Семья и дети</div>
-<div class="area"><span>₸</span>Финансы</div>
-<div class="area"><span>✧</span>Образование</div>
-<div class="area"><span>♡</span>Блог и карьера</div>
+<div id="areasGrid" class="grid">
+<div class="area-empty">Загружаем сферы...</div>
+</div>
+
+<div class="actions">
+<button class="secondary" onclick="toggleAreaManager()">⚙ Настроить сферы</button>
+</div>
+
+<div id="areaManager" class="card hidden">
+<h2>Настройка сфер</h2>
+<p class="small">Добавляй свои направления, меняй названия, скрывай ненужные и меняй порядок.</p>
+
+<div class="area-editor">
+<h3 id="areaFormHeading">Добавить сферу</h3>
+<input id="areaName" placeholder="Название сферы, например: Путешествия">
+<input id="areaIcon" maxlength="8" placeholder="Значок, например: ✈️">
+<div class="actions">
+<button id="areaSaveButton" onclick="saveArea()">Добавить сферу</button>
+<button id="areaCancelButton" class="secondary hidden" onclick="cancelAreaEdit()">Отмена</button>
+</div>
+<div id="areasMessage"></div>
+</div>
+
+<h3>Мои сферы</h3>
+<div id="areasManageList"></div>
 </div>
 
 <div class="card">
 <h2>Новая цель</h2>
 <input id="goalTitle" placeholder="Название цели">
-<select id="goalCategory">
-<option>Здоровье</option><option>Красота</option>
-<option>Семья и дети</option><option>Финансы</option>
-<option>Образование</option><option>Блог и карьера</option>
-<option>Личное развитие</option><option>Другое</option>
-</select>
+<select id="goalCategory"></select>
 <textarea id="goalDescription" placeholder="Описание и желаемый результат"></textarea>
 <label class="small">Дата достижения цели</label>
 <input id="goalDate" type="date">
@@ -202,10 +224,8 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:20px}
 <section id="notesPanel" class="card hidden">
 <h2>Мои заметки</h2>
 <p class="small">Сохраняй планы, идеи и большие тексты, связанные с этой целью.</p>
-
 <input id="noteTitle" placeholder="Название заметки">
 <textarea id="noteContent" rows="9" placeholder="Вставь сюда свой план, текст или идеи..."></textarea>
-
 <div class="actions">
 <button id="saveNoteButton" onclick="saveNote()">Сохранить заметку</button>
 <button id="cancelNoteButton" class="secondary hidden" onclick="cancelNoteEdit()">Отменить редактирование</button>
@@ -227,6 +247,17 @@ const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 let currentGoal=null;
 let currentUser=null;
 let editingNoteId=null;
+let lifeAreas=[];
+let editingAreaId=null;
+
+const DEFAULT_AREAS=[
+{name:"Здоровье",icon:"♡"},
+{name:"Красота",icon:"✿"},
+{name:"Семья и дети",icon:"⌂"},
+{name:"Финансы",icon:"₸"},
+{name:"Образование",icon:"✧"},
+{name:"Блог и карьера",icon:"♡"}
+];
 
 function getMonday(date){
 const d=new Date(date.getFullYear(),date.getMonth(),date.getDate());
@@ -280,6 +311,7 @@ async function logout(){
 await client.auth.signOut();
 currentUser=null;
 currentGoal=null;
+lifeAreas=[];
 $("appSection").classList.add("hidden");
 $("authSection").classList.remove("hidden");
 $("home").classList.remove("hidden");
@@ -293,6 +325,7 @@ $("authSection").classList.add("hidden");
 $("appSection").classList.remove("hidden");
 $("userEmail").textContent=user.email||"";
 goHome();
+await loadLifeAreas();
 await loadGoals();
 }
 
@@ -300,6 +333,7 @@ client.auth.onAuthStateChange((event,session)=>{
 if(session&&!currentUser)showApp(session.user);
 if(!session&&currentUser){
 currentUser=null;
+lifeAreas=[];
 $("appSection").classList.add("hidden");
 $("authSection").classList.remove("hidden");
 }
@@ -310,6 +344,356 @@ const {data:{session}}=await client.auth.getSession();
 if(session)await showApp(session.user);
 }
 init();
+
+/* СФЕРЫ ЖИЗНИ */
+
+async function loadLifeAreas(){
+const grid=$("areasGrid");
+grid.innerHTML='<div class="area-empty">Загружаем сферы...</div>';
+
+const {data,error}=await client.from("life_areas")
+.select("*")
+.eq("user_id",currentUser.id)
+.order("position",{ascending:true})
+.order("created_at",{ascending:true});
+
+if(error){
+grid.innerHTML='<div class="area-empty">Не удалось загрузить сферы: '+escapeHTML(error.message)+'</div>';
+return;
+}
+
+lifeAreas=data||[];
+
+if(!lifeAreas.length){
+const initial=DEFAULT_AREAS.map((a,index)=>({
+user_id:currentUser.id,
+name:a.name,
+icon:a.icon,
+position:index,
+is_visible:true
+}));
+
+const {data:created,error:createError}=await client.from("life_areas")
+.insert(initial).select("*");
+
+if(createError){
+grid.innerHTML='<div class="area-empty">Ошибка создания сфер: '+escapeHTML(createError.message)+'</div>';
+return;
+}
+lifeAreas=created||[];
+}
+
+renderLifeAreas();
+}
+
+function escapeHTML(value){
+return String(value??"").replace(/[&<>"']/g,char=>({
+"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+}[char]));
+}
+
+function renderLifeAreas(){
+const grid=$("areasGrid");
+const visible=lifeAreas.filter(a=>a.is_visible!==false);
+
+grid.innerHTML="";
+
+if(!visible.length){
+grid.innerHTML='<div class="area-empty">Пока нет видимых сфер. Добавь новую или верни скрытую.</div>';
+}else{
+visible.forEach(area=>{
+const card=document.createElement("div");
+card.className="area";
+
+const icon=document.createElement("span");
+icon.textContent=area.icon||"✧";
+
+const name=document.createElement("div");
+name.textContent=area.name;
+
+const manage=document.createElement("button");
+manage.className="area-manage";
+manage.textContent="•••";
+manage.title="Настроить сферу";
+manage.onclick=()=>editArea(area.id);
+
+card.append(icon,name,manage);
+grid.appendChild(card);
+});
+}
+
+renderAreaManagerList();
+renderGoalCategories();
+}
+
+function renderGoalCategories(){
+const select=$("goalCategory");
+if(!select)return;
+
+const previous=select.value;
+select.innerHTML="";
+
+const visible=lifeAreas.filter(a=>a.is_visible!==false);
+
+visible.forEach(area=>{
+const option=document.createElement("option");
+option.value=area.name;
+option.textContent=area.icon+" "+area.name;
+select.appendChild(option);
+});
+
+const other=document.createElement("option");
+other.value="Другое";
+other.textContent="✧ Другое";
+select.appendChild(other);
+
+if([...select.options].some(o=>o.value===previous))select.value=previous;
+}
+
+function toggleAreaManager(){
+$("areaManager").classList.toggle("hidden");
+renderAreaManagerList();
+}
+
+function renderAreaManagerList(){
+const list=$("areasManageList");
+if(!list)return;
+list.innerHTML="";
+
+if(!lifeAreas.length){
+list.textContent="Сфер пока нет.";
+return;
+}
+
+lifeAreas.forEach((area,index)=>{
+const row=document.createElement("div");
+row.className="area-list-item";
+
+const icon=document.createElement("div");
+icon.style.fontSize="22px";
+icon.textContent=area.icon||"✧";
+
+const name=document.createElement("div");
+name.className="area-list-name";
+
+const title=document.createElement("strong");
+title.textContent=area.name;
+
+const status=document.createElement("small");
+status.textContent=area.is_visible===false?"Скрыта":"Отображается на главной";
+
+name.append(title,status);
+
+const up=document.createElement("button");
+up.className="secondary";
+up.textContent="↑";
+up.title="Переместить выше";
+up.disabled=index===0;
+up.onclick=()=>moveArea(index,-1);
+
+const down=document.createElement("button");
+down.className="secondary";
+down.textContent="↓";
+down.title="Переместить ниже";
+down.disabled=index===lifeAreas.length-1;
+down.onclick=()=>moveArea(index,1);
+
+const edit=document.createElement("button");
+edit.className="secondary";
+edit.textContent="Изменить";
+edit.onclick=()=>editArea(area.id);
+
+const visibility=document.createElement("button");
+visibility.className="secondary";
+visibility.textContent=area.is_visible===false?"Показать":"Скрыть";
+visibility.onclick=()=>toggleAreaVisibility(area);
+
+const del=document.createElement("button");
+del.className="danger";
+del.textContent="×";
+del.title="Удалить сферу";
+del.onclick=()=>deleteArea(area);
+
+row.append(icon,name,up,down,edit,visibility,del);
+list.appendChild(row);
+});
+}
+
+async function saveArea(){
+const name=$("areaName").value.trim();
+const icon=$("areaIcon").value.trim()||"✧";
+
+if(!name){
+$("areasMessage").textContent="Напиши название сферы.";
+return;
+}
+
+if(name.length>60){
+$("areasMessage").textContent="Название слишком длинное. Максимум 60 символов.";
+return;
+}
+
+const duplicate=lifeAreas.some(a=>
+a.name.toLowerCase()===name.toLowerCase()&&a.id!==editingAreaId
+);
+
+if(duplicate){
+$("areasMessage").textContent="Такая сфера уже существует.";
+return;
+}
+
+$("areaSaveButton").disabled=true;
+let result;
+
+if(editingAreaId){
+const oldArea=lifeAreas.find(a=>a.id===editingAreaId);
+result=await client.from("life_areas")
+.update({name,icon})
+.eq("id",editingAreaId)
+.eq("user_id",currentUser.id);
+
+if(!result.error&&oldArea&&oldArea.name!==name){
+const {error:goalError}=await client.from("goals")
+.update({category:name})
+.eq("user_id",currentUser.id)
+.eq("category",oldArea.name);
+
+if(goalError){
+$("areasMessage").textContent="Сфера переименована, но некоторые цели не удалось обновить: "+goalError.message;
+$("areaSaveButton").disabled=false;
+await loadLifeAreas();
+cancelAreaEdit();
+return;
+}
+}
+}else{
+result=await client.from("life_areas").insert({
+user_id:currentUser.id,
+name,
+icon,
+position:lifeAreas.length,
+is_visible:true
+});
+}
+
+$("areaSaveButton").disabled=false;
+
+if(result.error){
+$("areasMessage").textContent="Ошибка: "+result.error.message;
+return;
+}
+
+cancelAreaEdit();
+$("areasMessage").textContent="Сфера сохранена!";
+await loadLifeAreas();
+}
+
+function editArea(id){
+const area=lifeAreas.find(a=>a.id===id);
+if(!area)return;
+
+editingAreaId=id;
+$("areaName").value=area.name;
+$("areaIcon").value=area.icon||"";
+$("areaFormHeading").textContent="Изменить сферу";
+$("areaSaveButton").textContent="Сохранить изменения";
+$("areaCancelButton").classList.remove("hidden");
+$("areaManager").classList.remove("hidden");
+$("areasMessage").textContent="";
+
+$("areaName").scrollIntoView({behavior:"smooth",block:"center"});
+}
+
+function cancelAreaEdit(){
+editingAreaId=null;
+$("areaName").value="";
+$("areaIcon").value="";
+$("areaFormHeading").textContent="Добавить сферу";
+$("areaSaveButton").textContent="Добавить сферу";
+$("areaCancelButton").classList.add("hidden");
+}
+
+async function toggleAreaVisibility(area){
+const next=area.is_visible===false;
+
+const {error}=await client.from("life_areas")
+.update({is_visible:next})
+.eq("id",area.id)
+.eq("user_id",currentUser.id);
+
+if(error){
+alert("Не удалось изменить видимость: "+error.message);
+return;
+}
+await loadLifeAreas();
+}
+
+async function deleteArea(area){
+const used=await client.from("goals").select("id",{count:"exact",head:true})
+.eq("user_id",currentUser.id)
+.eq("category",area.name);
+
+if(used.error){
+alert("Не удалось проверить цели: "+used.error.message);
+return;
+}
+
+let question="Удалить сферу «"+area.name+"»?";
+
+if(used.count>0){
+question+="\n\nВ этой сфере есть цели: "+used.count+". Сами цели и их данные сохранятся, но категория этих целей станет «Другое».";
+}
+
+if(!confirm(question))return;
+
+if(used.count>0){
+const {error:goalError}=await client.from("goals")
+.update({category:"Другое"})
+.eq("user_id",currentUser.id)
+.eq("category",area.name);
+
+if(goalError){
+alert("Не удалось перенести цели: "+goalError.message);
+return;
+}
+}
+
+const {error}=await client.from("life_areas").delete()
+.eq("id",area.id)
+.eq("user_id",currentUser.id);
+
+if(error){
+alert("Не удалось удалить сферу: "+error.message);
+return;
+}
+
+if(editingAreaId===area.id)cancelAreaEdit();
+$("areasMessage").textContent="Сфера удалена.";
+await loadLifeAreas();
+await loadGoals();
+}
+
+async function moveArea(index,direction){
+const target=index+direction;
+if(target<0||target>=lifeAreas.length)return;
+
+const first=lifeAreas[index];
+const second=lifeAreas[target];
+
+const {error}=await client.from("life_areas")
+.update({position:second.position})
+.eq("id",first.id).eq("user_id",currentUser.id);
+
+if(error){alert(error.message);return;}
+
+const {error:secondError}=await client.from("life_areas")
+.update({position:first.position})
+.eq("id",second.id).eq("user_id",currentUser.id);
+
+if(secondError){alert(secondError.message);return;}
+
+await loadLifeAreas();
+}
 
 /* ЦЕЛИ */
 
