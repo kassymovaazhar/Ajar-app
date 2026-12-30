@@ -89,12 +89,20 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:20px}
 .bottom-nav button.active{color:var(--dark);background:var(--light)}
 .bottom-nav .nav-icon{display:block;font-size:22px;margin-bottom:3px}
 .add-area-button{width:42px;height:42px;border-radius:50%;font-size:25px;padding:0;line-height:42px}
-.wheel-wrap{max-width:380px;margin:10px auto}
-.wheel-wrap svg{width:100%;height:auto;display:block;overflow:visible}
-.balance-legend{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
-.balance-item{background:#fff5f8;border-radius:12px;padding:10px;font-size:12px}
-.balance-item strong{display:block;color:var(--dark);margin-bottom:4px}
-.balance-item span{color:var(--pink);font-weight:700}
+
+/* НОВЫЙ ДИЗАЙН КОЛЕСА БАЛАНСА */
+.wheel-wrap{
+max-width:340px;
+margin:8px auto 0;
+padding:5px;
+}
+.wheel-wrap svg{
+width:100%;
+height:auto;
+display:block;
+overflow:visible;
+}
+
 .recap-tabs{display:flex;gap:8px}
 .recap-result{white-space:pre-line;line-height:1.65;font-size:14px}
 #aiResult{white-space:pre-line;line-height:1.6;font-size:14px}
@@ -165,9 +173,9 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:20px}
 
 <div id="balanceCard" class="card">
 <h2>Колесо баланса</h2>
-<p class="small">Показатели рассчитываются по прогрессу целей и выполненным задачам.</p>
-<div id="balanceChart" class="wheel-wrap"><p class="small">Загружаем показатели...</p></div>
-<div id="balanceLegend" class="balance-legend"></div>
+<div id="balanceChart" class="wheel-wrap">
+<p class="small">Загружаем...</p>
+</div>
 </div>
 
 <div id="aiCard" class="card">
@@ -830,7 +838,7 @@ showTab("tasks");
 await Promise.all([loadTasks(),loadMaterials(),loadTrackers(),loadHabits(),loadNotes()]);
 }
 
-/* ПРОГРЕСС ПО ЗАДАЧАМ — ИСПРАВЛЕНО */
+/* ПРОГРЕСС ПО ЗАДАЧАМ */
 function updateProgressView(value,total=0,completed=0){
 const progress=Math.max(0,Math.min(100,Number(value)||0));
 $("detailBar").style.width=progress+"%";
@@ -910,7 +918,7 @@ goal.progress=progress;
 return allGoals;
 }
 
-/* КОЛЕСО БАЛАНСА */
+/* КОЛЕСО БАЛАНСА — НОВЫЙ ДИЗАЙН */
 async function refreshDashboard(){
 if(!currentUser)return;
 try{
@@ -920,51 +928,104 @@ drawBalanceWheel(activeAreas(),goals);
 $("balanceChart").textContent="Не удалось рассчитать прогресс: "+error.message;
 }
 }
+
 function drawBalanceWheel(areas,goals){
-const chart=$("balanceChart"),legend=$("balanceLegend");
-if(!chart||!legend)return;
+const chart=$("balanceChart");
+if(!chart)return;
+
 const visible=areas.filter(a=>!a.archived_at&&a.is_visible!==false);
-const scores=visible.map(area=>{
+
+const uniqueAreas=[];
+const seenNames=new Set();
+
+visible.forEach(area=>{
+const key=String(area.name||"").trim().toLocaleLowerCase("ru");
+if(!key||seenNames.has(key))return;
+seenNames.add(key);
+uniqueAreas.push(area);
+});
+
+const scores=uniqueAreas.map(area=>{
 const areaGoals=goalsForArea(area,goals);
-const score=areaGoals.length?Math.round(areaGoals.reduce((sum,g)=>sum+(Number(g.progress)||0),0)/areaGoals.length):0;
-return {area,score};
-});
-if(!scores.length){
-chart.innerHTML='<p class="small">Добавь или покажи сферу, чтобы увидеть колесо баланса.</p>';
-legend.innerHTML="";return;
-}
-const n=scores.length,cx=180,cy=160,r=105;
-const point=(i,rad)=>{
-const a=-Math.PI/2+i*2*Math.PI/n;
-return [cx+Math.cos(a)*rad,cy+Math.sin(a)*rad];
+const score=areaGoals.length
+?Math.round(areaGoals.reduce((sum,g)=>sum+(Number(g.progress)||0),0)/areaGoals.length)
+:0;
+
+return {
+score:Math.max(0,Math.min(100,score))
 };
-let svg='<svg viewBox="0 0 360 320" role="img" aria-label="Колесо баланса">';
+});
+
+if(!scores.length){
+chart.innerHTML="";
+return;
+}
+
+const colors=[
+"#f5b5cf",
+"#ed9cbe",
+"#e783ad",
+"#d96f9e",
+"#c95b8c",
+"#b94a7c"
+];
+
+const cx=160;
+const cy=160;
+const radius=126;
+const n=scores.length;
+
+function point(index,r){
+const angle=-Math.PI/2+index*2*Math.PI/n;
+return [
+cx+Math.cos(angle)*r,
+cy+Math.sin(angle)*r
+];
+}
+
+function sectorPath(index,r){
+const start=point(index,r);
+const end=point(index+1,r);
+const largeArc=(2*Math.PI/n)>Math.PI?1:0;
+
+return "M "+cx+" "+cy+
+" L "+start[0]+" "+start[1]+
+" A "+r+" "+r+" 0 "+largeArc+" 1 "+end[0]+" "+end[1]+
+" Z";
+}
+
+let svg='<svg viewBox="0 0 320 320" role="img" aria-label="Колесо баланса">';
+
+/* Светлая основа каждого сектора */
+scores.forEach((s,i)=>{
+svg+='<path d="'+sectorPath(i,radius)+'" fill="'+colors[i%colors.length]+'" opacity=".20"/>';
+});
+
+/* Цветное заполнение в соответствии с прогрессом */
+scores.forEach((s,i)=>{
+const filledRadius=radius*s.score/100;
+
+if(filledRadius>0){
+svg+='<path d="'+sectorPath(i,filledRadius)+'" fill="'+colors[i%colors.length]+'" opacity="1"/>';
+}
+});
+
+/* Тонкие кольца внутри колеса */
 [.25,.5,.75,1].forEach(level=>{
-const pts=scores.map((s,i)=>point(i,r*level).join(",")).join(" ");
-svg+='<polygon points="'+pts+'" fill="none" stroke="#efd6e1" stroke-width="1"/>';
+svg+='<circle cx="'+cx+'" cy="'+cy+'" r="'+(radius*level)+'" fill="none" stroke="#ffffff" stroke-width="1.5" opacity=".85"/>';
 });
+
+/* Разделители секторов */
 scores.forEach((s,i)=>{
-const p=point(i,r);
-svg+='<line x1="'+cx+'" y1="'+cy+'" x2="'+p[0]+'" y2="'+p[1]+'" stroke="#efd6e1"/>';
+const p=point(i,radius);
+svg+='<line x1="'+cx+'" y1="'+cy+'" x2="'+p[0]+'" y2="'+p[1]+'" stroke="#ffffff" stroke-width="2"/>';
 });
-const values=scores.map((s,i)=>point(i,r*s.score/100).join(",")).join(" ");
-svg+='<polygon points="'+values+'" fill="#c65382" fill-opacity=".24" stroke="#c65382" stroke-width="2.5"/>';
-scores.forEach((s,i)=>{
-const p=point(i,r*s.score/100);
-const label=point(i,r+23);
-const anchor=Math.abs(label[0]-cx)<10?"middle":label[0]>cx?"start":"end";
-svg+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="4" fill="#c65382"/>';
-svg+='<text x="'+label[0]+'" y="'+label[1]+'" text-anchor="'+anchor+'" dominant-baseline="middle" font-size="10" fill="#873454">'+escapeHTML(s.area.name)+'</text>';
-});
-svg+='<text x="'+cx+'" y="'+(cy+5)+'" text-anchor="middle" font-size="13" fill="#873454">AJ.AR</text></svg>';
+
+/* Небольшой аккуратный центр */
+svg+='<circle cx="'+cx+'" cy="'+cy+'" r="4" fill="#fffaf8"/>';
+svg+='</svg>';
+
 chart.innerHTML=svg;
-legend.innerHTML="";
-scores.forEach(s=>{
-const item=document.createElement("div");item.className="balance-item";
-const strong=document.createElement("strong");strong.textContent=(s.area.icon||"✧")+" "+s.area.name;
-const span=document.createElement("span");span.textContent=s.score+"%";
-item.append(strong,span);legend.appendChild(item);
-});
 }
 
 /* ВКЛАДКИ */
@@ -975,7 +1036,7 @@ $("tab"+tab[0].toUpperCase()+tab.slice(1)).className=tab===name?"active":"second
 });
 }
 
-/* ЗАДАЧИ — ИСПРАВЛЕНО */
+/* ЗАДАЧИ */
 async function addTask(){
 const title=$("taskTitle").value.trim();
 if(!title)return alert("Напиши задачу.");
