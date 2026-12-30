@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -39,19 +40,34 @@ button:disabled{opacity:.5}
 .back{margin:8px 0}a{color:var(--pink);overflow-wrap:anywhere}
 footer{text-align:center;color:var(--muted);font-size:11px;padding:20px}
 #message,#goalMessage{font-size:13px;color:var(--dark);margin-top:8px}
-.habit-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:14px 0}
-.habit-head button{padding:9px 13px}
-.habit-month{font-weight:650;color:var(--dark);text-align:center;flex:1}
-.habit-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin-top:12px}
-.habit-weekday{text-align:center;font-size:11px;color:var(--muted);padding:5px 0}
-.habit-day{min-width:0;min-height:38px;padding:6px 2px;border-radius:9px;background:#fff5f8;color:var(--dark);font-size:12px}
-.habit-day.checked{background:var(--pink);color:white}
-.habit-day.empty{visibility:hidden}
-.habit-row{border-top:1px solid #f3e5eb;padding:12px 0}
-.habit-row-title{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.habit-row-title strong{font-size:14px;color:var(--dark)}
+
+/* НЕДЕЛЬНЫЙ ТРЕКЕР */
+.habit-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:17px 0}
+.habit-head button{padding:10px 15px}
+.habit-week-label{font-size:13px;font-weight:650;color:var(--dark);text-align:center;flex:1}
+.habit-summary{background:#fff4f8;border-radius:15px;padding:14px;margin:14px 0}
+.habit-summary strong{color:var(--dark)}
+.habit-summary-number{font:25px Georgia;color:var(--pink);margin:5px 0}
+.habit-progress{height:8px;background:#f3dce6;border-radius:10px;overflow:hidden;margin-top:8px}
+.habit-progress div{height:100%;background:var(--pink);border-radius:10px}
+.habit-row{border-top:1px solid #f3e5eb;padding:15px 0}
+.habit-row-title{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+.habit-row-title strong{font-size:15px;color:var(--dark)}
 .habit-row-title button{padding:7px 10px;font-size:12px}
-.habit-stats{font-size:12px;color:var(--muted);margin-top:8px}
+.habit-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.habit-day-col{text-align:center;min-width:0}
+.habit-day-name{font-size:10px;color:var(--muted);margin-bottom:5px}
+.habit-day-date{font-size:11px;color:var(--dark);margin-bottom:6px}
+.habit-check{width:100%;height:37px;padding:0;border:1px solid #efd6e1;border-radius:9px;background:#fff7fa;color:white;font-size:17px}
+.habit-check.checked{background:var(--pink);border-color:var(--pink)}
+.habit-check:disabled{opacity:.35}
+.habit-stats{font-size:12px;color:var(--muted);margin-top:10px}
+.habit-periods{background:#fffafc;border:1px solid #f2dce5;border-radius:14px;padding:13px;margin-top:13px}
+.habit-periods h3{margin:0 0 10px}
+.habit-period-line{display:flex;justify-content:space-between;gap:8px;font-size:12px;padding:6px 0;border-bottom:1px solid #f5e9ee}
+.habit-period-line:last-child{border:0}
+.habit-period-line strong{color:var(--dark);white-space:nowrap}
+.habit-empty{font-size:13px;color:var(--muted);padding:15px 0}
 </style>
 </head>
 <body>
@@ -163,16 +179,19 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:20px}
 <hr style="border:0;border-top:1px solid #f2dce5;margin:22px 0">
 
 <h2>Мои привычки</h2>
-<p class="small">Отмечай каждый день маленькие победы.</p>
+<p class="small">Маленькие действия каждый день приводят к большим результатам.</p>
 <input id="habitTitle" placeholder="Новая привычка, например: Английский">
 <button onclick="addHabit()">Добавить привычку</button>
 
 <div class="habit-head">
-<button class="secondary" onclick="changeHabitMonth(-1)">‹</button>
-<div id="habitMonthLabel" class="habit-month"></div>
-<button class="secondary" onclick="changeHabitMonth(1)">›</button>
+<button class="secondary" onclick="changeHabitWeek(-1)">‹</button>
+<div id="habitWeekLabel" class="habit-week-label"></div>
+<button class="secondary" onclick="changeHabitWeek(1)">›</button>
 </div>
-<div id="habitsCalendar"><p class="small">Загружаем привычки...</p></div>
+
+<div id="habitsCalendar">
+<p class="small">Загружаем привычки...</p>
+</div>
 </section>
 </section>
 </section>
@@ -187,13 +206,34 @@ const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
 let currentGoal=null;
 let currentUser=null;
-let habitMonth=new Date();
+
+function getMonday(date){
+const d=new Date(date.getFullYear(),date.getMonth(),date.getDate());
+const day=(d.getDay()+6)%7;
+d.setDate(d.getDate()-day);
+return d;
+}
+let habitWeekStart=getMonday(new Date());
 
 const $=id=>document.getElementById(id);
 function msg(text){$("message").textContent=text}
 function safe(value){return value==null?"":String(value)}
 function localDate(y,m,d){
 return y+"-"+String(m+1).padStart(2,"0")+"-"+String(d).padStart(2,"0");
+}
+function dateString(date){
+return localDate(date.getFullYear(),date.getMonth(),date.getDate());
+}
+function addDays(date,days){
+const d=new Date(date);
+d.setDate(d.getDate()+days);
+return d;
+}
+function formatShort(date){
+return new Intl.DateTimeFormat("ru-RU",{day:"numeric",month:"short"}).format(date);
+}
+function dateDifference(start,end){
+return Math.max(0,Math.round((end-start)/86400000)+1);
 }
 
 async function signup(){
@@ -481,10 +521,10 @@ const {error}=await client.from("trackers").delete()
 if(error)alert(error.message);else loadTrackers();
 }
 
-/* КАЛЕНДАРЬ ПРИВЫЧЕК */
+/* НЕДЕЛЬНЫЕ ПРИВЫЧКИ С ИСТОРИЕЙ */
 
-function changeHabitMonth(delta){
-habitMonth=new Date(habitMonth.getFullYear(),habitMonth.getMonth()+delta,1);
+function changeHabitWeek(delta){
+habitWeekStart=addDays(habitWeekStart,delta*7);
 loadHabits();
 }
 
@@ -533,15 +573,12 @@ async function loadHabits(){
 const container=$("habitsCalendar");
 if(!container||!currentGoal||!currentUser)return;
 
-const year=habitMonth.getFullYear();
-const month=habitMonth.getMonth();
-const first=new Date(year,month,1);
-const daysInMonth=new Date(year,month+1,0).getDate();
-const start=localDate(year,month,1);
-const end=localDate(year,month,daysInMonth);
+const weekStart=new Date(habitWeekStart);
+const weekDates=Array.from({length:7},(_,i)=>addDays(weekStart,i));
+const weekEnd=weekDates[6];
 
-$("habitMonthLabel").textContent=
-new Intl.DateTimeFormat("ru-RU",{month:"long",year:"numeric"}).format(first);
+$("habitWeekLabel").textContent=
+formatShort(weekStart)+" — "+formatShort(weekEnd);
 
 container.innerHTML='<p class="small">Загружаем привычки...</p>';
 
@@ -557,24 +594,34 @@ return;
 }
 
 if(!habits||!habits.length){
-container.textContent="Пока нет привычек. Добавь первую выше!";
+container.innerHTML='<div class="habit-empty">Пока нет привычек. Добавь первую выше!</div>';
 return;
 }
 
+/* Загружаем историю отметок, а не только текущую неделю */
 const {data:checks,error:checksError}=await client
 .from("habit_checks").select("habit_id,checked_date")
-.eq("user_id",currentUser.id)
-.gte("checked_date",start)
-.lte("checked_date",end);
+.eq("user_id",currentUser.id);
 
 if(checksError){
 container.textContent="Ошибка загрузки отметок: "+checksError.message;
 return;
 }
 
+const allChecks=checks||[];
 const checkedSet=new Set(
-(checks||[]).map(c=>c.habit_id+"|"+c.checked_date)
+allChecks.map(c=>c.habit_id+"|"+c.checked_date)
 );
+
+const today=new Date();
+const todayString=dateString(today);
+const monthStart=new Date(today.getFullYear(),today.getMonth(),1);
+const monthEnd=new Date(today.getFullYear(),today.getMonth()+1,0);
+const yearStart=new Date(today.getFullYear(),0,1);
+const yearEnd=new Date(today.getFullYear(),11,31);
+
+let totalWeekChecks=0;
+let totalPossible=habits.length*7;
 
 container.innerHTML="";
 
@@ -596,50 +643,111 @@ del.onclick=()=>deleteHabit(habit.id);
 head.append(name,del);
 row.appendChild(head);
 
-const grid=document.createElement("div");
-grid.className="habit-grid";
+const days=document.createElement("div");
+days.className="habit-days";
 
-["Пн","Вт","Ср","Чт","Пт","Сб","Вс"].forEach(day=>{
-const el=document.createElement("div");
-el.className="habit-weekday";
-el.textContent=day;
-grid.appendChild(el);
-});
+let weekCount=0;
 
-const offset=(first.getDay()+6)%7;
+weekDates.forEach((date,i)=>{
+const dateKey=dateString(date);
+const checked=checkedSet.has(habit.id+"|"+dateKey);
+if(checked)weekCount++;
 
-for(let i=0;i<offset;i++){
-const blank=document.createElement("div");
-blank.className="habit-day empty";
-grid.appendChild(blank);
-}
+const col=document.createElement("div");
+col.className="habit-day-col";
 
-let count=0;
+const dayName=document.createElement("div");
+dayName.className="habit-day-name";
+dayName.textContent=["Пн","Вт","Ср","Чт","Пт","Сб","Вс"][i];
 
-for(let day=1;day<=daysInMonth;day++){
-const date=localDate(year,month,day);
-const checked=checkedSet.has(habit.id+"|"+date);
-if(checked)count++;
+const dayDate=document.createElement("div");
+dayDate.className="habit-day-date";
+dayDate.textContent=date.getDate();
 
 const btn=document.createElement("button");
-btn.className="habit-day"+(checked?" checked":"");
-btn.textContent=day;
-btn.setAttribute("aria-label",
-date+(checked?", выполнено":", не отмечено"));
-btn.onclick=()=>toggleHabitDay(habit.id,date,!checked);
-grid.appendChild(btn);
-}
+btn.className="habit-check"+(checked?" checked":"");
+btn.textContent=checked?"✓":"";
+btn.setAttribute("aria-label",dateKey+(checked?", выполнено":", не выполнено"));
+btn.onclick=()=>toggleHabitDay(habit.id,dateKey,!checked);
 
-row.appendChild(grid);
+col.append(dayName,dayDate,btn);
+days.appendChild(col);
+});
 
-const stats=document.createElement("div");
-stats.className="habit-stats";
-stats.textContent=count+" из "+daysInMonth+
-" дней · "+Math.round(count/daysInMonth*100)+"% за месяц";
+totalWeekChecks+=weekCount;
+row.appendChild(days);
 
-row.appendChild(stats);
+const weekStats=document.createElement("div");
+weekStats.className="habit-stats";
+weekStats.textContent=weekCount+" из 7 дней · "+Math.round(weekCount/7*100)+"% за неделю";
+row.appendChild(weekStats);
+
+/* Статистика текущего месяца и года */
+const habitChecks=allChecks.filter(c=>c.habit_id===habit.id);
+
+const monthChecks=habitChecks.filter(c=>
+c.checked_date>=dateString(monthStart)&&
+c.checked_date<=todayString
+).length;
+
+const yearChecks=habitChecks.filter(c=>
+c.checked_date>=dateString(yearStart)&&
+c.checked_date<=todayString
+).length;
+
+const createdDate=habit.created_at
+?new Date(habit.created_at):yearStart;
+
+const monthActiveStart=createdDate>monthStart?createdDate:monthStart;
+const yearActiveStart=createdDate>yearStart?createdDate:yearStart;
+
+const monthDays=Math.max(1,dateDifference(monthActiveStart,today));
+const yearDays=Math.max(1,dateDifference(yearActiveStart,today));
+
+const monthPercent=Math.min(100,Math.round(monthChecks/monthDays*100));
+const yearPercent=Math.min(100,Math.round(yearChecks/yearDays*100));
+
+const periods=document.createElement("div");
+periods.className="habit-periods";
+
+const periodTitle=document.createElement("h3");
+periodTitle.textContent="Мои результаты";
+periods.appendChild(periodTitle);
+
+const monthLine=document.createElement("div");
+monthLine.className="habit-period-line";
+monthLine.innerHTML="<span>Этот месяц</span><strong>"+monthChecks+" дней · "+monthPercent+"%</strong>";
+
+const yearLine=document.createElement("div");
+yearLine.className="habit-period-line";
+yearLine.innerHTML="<span>С начала года</span><strong>"+yearChecks+" дней · "+yearPercent+"%</strong>";
+
+periods.append(monthLine,yearLine);
+row.appendChild(periods);
+
 container.appendChild(row);
 });
+
+/* Общий результат выбранной недели */
+const summary=document.createElement("div");
+summary.className="habit-summary";
+
+const summaryTitle=document.createElement("strong");
+summaryTitle.textContent="Общий результат за неделю";
+
+const summaryNumber=document.createElement("div");
+summaryNumber.className="habit-summary-number";
+const percent=totalPossible?Math.round(totalWeekChecks/totalPossible*100):0;
+summaryNumber.textContent=totalWeekChecks+" из "+totalPossible+" · "+percent+"%";
+
+const bar=document.createElement("div");
+bar.className="habit-progress";
+const fill=document.createElement("div");
+fill.style.width=percent+"%";
+bar.appendChild(fill);
+
+summary.append(summaryTitle,summaryNumber,bar);
+container.insertBefore(summary,container.firstChild);
 }
 </script>
 </body>
