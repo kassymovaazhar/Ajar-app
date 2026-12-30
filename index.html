@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -27,14 +26,14 @@ button.danger{background:#fff0f0;color:#a44b5a}
 button:disabled{opacity:.5}
 .actions{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
 .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
-.area{background:var(--light);border-radius:15px;padding:14px 8px;text-align:center;color:var(--dark);font-size:14px;position:relative}
+.area{background:var(--light);border-radius:15px;padding:14px 8px;text-align:center;color:var(--dark);font-size:14px;position:relative;min-height:85px}
 .area span{display:block;font-size:24px;margin-bottom:5px}
 .area-manage{position:absolute;top:5px;right:5px;padding:5px 8px;font-size:11px;background:#fff;color:var(--dark)}
 .area-empty{grid-column:1/-1;text-align:center;padding:18px;color:var(--muted);font-size:13px}
 .area-editor{background:#fffafd;border:1px solid #f2dce5;border-radius:15px;padding:13px;margin-top:13px}
-.area-list-item{display:flex;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid #f3e5eb}
+.area-list-item{display:flex;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid #f3e5eb;flex-wrap:wrap}
 .area-list-item:last-child{border:0}
-.area-list-name{flex:1;min-width:0}
+.area-list-name{flex:1;min-width:100px}
 .area-list-name strong{display:block;color:var(--dark)}
 .area-list-name small{color:var(--muted)}
 .area-list-item button{padding:8px 10px;font-size:12px}
@@ -216,9 +215,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:20px}
 <div id="habitWeekLabel" class="habit-week-label"></div>
 <button class="secondary" onclick="changeHabitWeek(1)">›</button>
 </div>
-<div id="habitsCalendar">
-<p class="small">Загружаем привычки...</p>
-</div>
+<div id="habitsCalendar"><p class="small">Загружаем привычки...</p></div>
 </section>
 
 <section id="notesPanel" class="card hidden">
@@ -282,6 +279,11 @@ return new Intl.DateTimeFormat("ru-RU",{day:"numeric",month:"short"}).format(dat
 }
 function dateDifference(start,end){
 return Math.max(0,Math.round((end-start)/86400000)+1);
+}
+function escapeHTML(value){
+return String(value??"").replace(/[&<>"']/g,char=>({
+"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+}[char]));
 }
 
 /* АВТОРИЗАЦИЯ */
@@ -348,13 +350,15 @@ init();
 /* СФЕРЫ ЖИЗНИ */
 
 async function loadLifeAreas(){
+if(!currentUser)return;
+
 const grid=$("areasGrid");
 grid.innerHTML='<div class="area-empty">Загружаем сферы...</div>';
 
 const {data,error}=await client.from("life_areas")
 .select("*")
 .eq("user_id",currentUser.id)
-.order("position",{ascending:true})
+.order("sort_order",{ascending:true})
 .order("created_at",{ascending:true});
 
 if(error){
@@ -367,9 +371,9 @@ lifeAreas=data||[];
 if(!lifeAreas.length){
 const initial=DEFAULT_AREAS.map((a,index)=>({
 user_id:currentUser.id,
-name:a.name,
+title:a.name,
 icon:a.icon,
-position:index,
+sort_order:index,
 is_visible:true
 }));
 
@@ -386,16 +390,9 @@ lifeAreas=created||[];
 renderLifeAreas();
 }
 
-function escapeHTML(value){
-return String(value??"").replace(/[&<>"']/g,char=>({
-"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
-}[char]));
-}
-
 function renderLifeAreas(){
 const grid=$("areasGrid");
 const visible=lifeAreas.filter(a=>a.is_visible!==false);
-
 grid.innerHTML="";
 
 if(!visible.length){
@@ -409,7 +406,7 @@ const icon=document.createElement("span");
 icon.textContent=area.icon||"✧";
 
 const name=document.createElement("div");
-name.textContent=area.name;
+name.textContent=area.title;
 
 const manage=document.createElement("button");
 manage.className="area-manage";
@@ -437,8 +434,8 @@ const visible=lifeAreas.filter(a=>a.is_visible!==false);
 
 visible.forEach(area=>{
 const option=document.createElement("option");
-option.value=area.name;
-option.textContent=area.icon+" "+area.name;
+option.value=area.title;
+option.textContent=(area.icon||"✧")+" "+area.title;
 select.appendChild(option);
 });
 
@@ -477,7 +474,7 @@ const name=document.createElement("div");
 name.className="area-list-name";
 
 const title=document.createElement("strong");
-title.textContent=area.name;
+title.textContent=area.title;
 
 const status=document.createElement("small");
 status.textContent=area.is_visible===false?"Скрыта":"Отображается на главной";
@@ -520,23 +517,21 @@ list.appendChild(row);
 }
 
 async function saveArea(){
-const name=$("areaName").value.trim();
+const title=$("areaName").value.trim();
 const icon=$("areaIcon").value.trim()||"✧";
 
-if(!name){
+if(!title){
 $("areasMessage").textContent="Напиши название сферы.";
 return;
 }
-
-if(name.length>60){
+if(title.length>60){
 $("areasMessage").textContent="Название слишком длинное. Максимум 60 символов.";
 return;
 }
 
 const duplicate=lifeAreas.some(a=>
-a.name.toLowerCase()===name.toLowerCase()&&a.id!==editingAreaId
+a.title.toLowerCase()===title.toLowerCase()&&a.id!==editingAreaId
 );
-
 if(duplicate){
 $("areasMessage").textContent="Такая сфера уже существует.";
 return;
@@ -547,19 +542,20 @@ let result;
 
 if(editingAreaId){
 const oldArea=lifeAreas.find(a=>a.id===editingAreaId);
+
 result=await client.from("life_areas")
-.update({name,icon})
+.update({title,icon})
 .eq("id",editingAreaId)
 .eq("user_id",currentUser.id);
 
-if(!result.error&&oldArea&&oldArea.name!==name){
+if(!result.error&&oldArea&&oldArea.title!==title){
 const {error:goalError}=await client.from("goals")
-.update({category:name})
+.update({category:title})
 .eq("user_id",currentUser.id)
-.eq("category",oldArea.name);
+.eq("category",oldArea.title);
 
 if(goalError){
-$("areasMessage").textContent="Сфера переименована, но некоторые цели не удалось обновить: "+goalError.message;
+$("areasMessage").textContent="Сфера переименована, но цели не удалось обновить: "+goalError.message;
 $("areaSaveButton").disabled=false;
 await loadLifeAreas();
 cancelAreaEdit();
@@ -569,9 +565,9 @@ return;
 }else{
 result=await client.from("life_areas").insert({
 user_id:currentUser.id,
-name,
+title,
 icon,
-position:lifeAreas.length,
+sort_order:lifeAreas.length,
 is_visible:true
 });
 }
@@ -593,14 +589,13 @@ const area=lifeAreas.find(a=>a.id===id);
 if(!area)return;
 
 editingAreaId=id;
-$("areaName").value=area.name;
+$("areaName").value=area.title;
 $("areaIcon").value=area.icon||"";
 $("areaFormHeading").textContent="Изменить сферу";
 $("areaSaveButton").textContent="Сохранить изменения";
 $("areaCancelButton").classList.remove("hidden");
 $("areaManager").classList.remove("hidden");
 $("areasMessage").textContent="";
-
 $("areaName").scrollIntoView({behavior:"smooth",block:"center"});
 }
 
@@ -631,26 +626,24 @@ await loadLifeAreas();
 async function deleteArea(area){
 const used=await client.from("goals").select("id",{count:"exact",head:true})
 .eq("user_id",currentUser.id)
-.eq("category",area.name);
+.eq("category",area.title);
 
 if(used.error){
 alert("Не удалось проверить цели: "+used.error.message);
 return;
 }
 
-let question="Удалить сферу «"+area.name+"»?";
-
+let question="Удалить сферу «"+area.title+"»?";
 if(used.count>0){
 question+="\n\nВ этой сфере есть цели: "+used.count+". Сами цели и их данные сохранятся, но категория этих целей станет «Другое».";
 }
-
 if(!confirm(question))return;
 
 if(used.count>0){
 const {error:goalError}=await client.from("goals")
 .update({category:"Другое"})
 .eq("user_id",currentUser.id)
-.eq("category",area.name);
+.eq("category",area.title);
 
 if(goalError){
 alert("Не удалось перенести цели: "+goalError.message);
@@ -681,13 +674,13 @@ const first=lifeAreas[index];
 const second=lifeAreas[target];
 
 const {error}=await client.from("life_areas")
-.update({position:second.position})
+.update({sort_order:second.sort_order})
 .eq("id",first.id).eq("user_id",currentUser.id);
 
 if(error){alert(error.message);return;}
 
 const {error:secondError}=await client.from("life_areas")
-.update({position:first.position})
+.update({sort_order:first.sort_order})
 .eq("id",second.id).eq("user_id",currentUser.id);
 
 if(secondError){alert(secondError.message);return;}
@@ -796,11 +789,7 @@ updateProgressView(goal.progress||0);
 showTab("tasks");
 
 await Promise.all([
-loadTasks(),
-loadMaterials(),
-loadTrackers(),
-loadHabits(),
-loadNotes()
+loadTasks(),loadMaterials(),loadTrackers(),loadHabits(),loadNotes()
 ]);
 }
 
@@ -823,7 +812,7 @@ updateProgressView(value);
 await loadGoals();
 }
 
-/* ПЕРЕКЛЮЧЕНИЕ ВКЛАДОК */
+/* ВКЛАДКИ */
 
 function showTab(name){
 ["tasks","materials","trackers","notes"].forEach(tab=>{
@@ -994,7 +983,7 @@ if(error)alert(error.message);
 else loadMaterials();
 }
 
-/* ТРЕКЕРЫ ПОКАЗАТЕЛЕЙ */
+/* ТРЕКЕРЫ */
 
 async function addTracker(){
 const title=$("trackerTitle").value.trim();
@@ -1058,7 +1047,7 @@ if(error)alert(error.message);
 else loadTrackers();
 }
 
-/* МОИ ЗАМЕТКИ */
+/* ЗАМЕТКИ */
 
 function cancelNoteEdit(){
 editingNoteId=null;
@@ -1077,7 +1066,6 @@ $("noteContent").value=note.content||"";
 $("saveNoteButton").textContent="Сохранить изменения";
 $("cancelNoteButton").classList.remove("hidden");
 $("notesMessage").textContent="Режим редактирования. Внеси изменения и сохрани.";
-
 $("noteTitle").scrollIntoView({behavior:"smooth",block:"center"});
 $("noteTitle").focus();
 }
@@ -1096,19 +1084,14 @@ let result;
 
 if(editingNoteId){
 result=await client.from("goal_notes").update({
-title,
-content,
-updated_at:new Date().toISOString()
+title,content,updated_at:new Date().toISOString()
 })
 .eq("id",editingNoteId)
 .eq("goal_id",currentGoal.id)
 .eq("user_id",currentUser.id);
 }else{
 result=await client.from("goal_notes").insert({
-user_id:currentUser.id,
-goal_id:currentGoal.id,
-title,
-content
+user_id:currentUser.id,goal_id:currentGoal.id,title,content
 });
 }
 
@@ -1141,7 +1124,6 @@ return;
 }
 
 list.innerHTML="";
-
 if(!data||!data.length){
 list.textContent="Пока нет заметок. Создай первую выше!";
 return;
@@ -1195,7 +1177,7 @@ $("notesMessage").textContent="Заметка удалена.";
 await loadNotes();
 }
 
-/* НЕДЕЛЬНЫЕ ПРИВЫЧКИ С ИСТОРИЕЙ */
+/* ПРИВЫЧКИ */
 
 function changeHabitWeek(delta){
 habitWeekStart=addDays(habitWeekStart,delta*7);
@@ -1208,9 +1190,7 @@ if(!title)return alert("Напиши название привычки.");
 if(!currentUser||!currentGoal)return;
 
 const {error}=await client.from("habits").insert({
-user_id:currentUser.id,
-goal_id:currentGoal.id,
-title
+user_id:currentUser.id,goal_id:currentGoal.id,title
 });
 
 if(error)return alert("Не удалось добавить привычку: "+error.message);
@@ -1264,9 +1244,7 @@ const weekStart=new Date(habitWeekStart);
 const weekDates=Array.from({length:7},(_,i)=>addDays(weekStart,i));
 const weekEnd=weekDates[6];
 
-$("habitWeekLabel").textContent=
-formatShort(weekStart)+" — "+formatShort(weekEnd);
-
+$("habitWeekLabel").textContent=formatShort(weekStart)+" — "+formatShort(weekEnd);
 container.innerHTML='<p class="small">Загружаем привычки...</p>';
 
 const {data:habits,error:habitsError}=await client
@@ -1295,9 +1273,7 @@ return;
 }
 
 const allChecks=checks||[];
-const checkedSet=new Set(
-allChecks.map(c=>c.habit_id+"|"+c.checked_date)
-);
+const checkedSet=new Set(allChecks.map(c=>c.habit_id+"|"+c.checked_date));
 
 const today=new Date();
 const todayString=dateString(today);
@@ -1305,7 +1281,7 @@ const monthStart=new Date(today.getFullYear(),today.getMonth(),1);
 const yearStart=new Date(today.getFullYear(),0,1);
 
 let totalWeekChecks=0;
-let totalPossible=habits.length*7;
+const totalPossible=habits.length*7;
 
 container.innerHTML="";
 
@@ -1369,13 +1345,11 @@ row.appendChild(weekStats);
 const habitChecks=allChecks.filter(c=>c.habit_id===habit.id);
 
 const monthChecks=habitChecks.filter(c=>
-c.checked_date>=dateString(monthStart)&&
-c.checked_date<=todayString
+c.checked_date>=dateString(monthStart)&&c.checked_date<=todayString
 ).length;
 
 const yearChecks=habitChecks.filter(c=>
-c.checked_date>=dateString(yearStart)&&
-c.checked_date<=todayString
+c.checked_date>=dateString(yearStart)&&c.checked_date<=todayString
 ).length;
 
 const createdDate=habit.created_at?new Date(habit.created_at):yearStart;
