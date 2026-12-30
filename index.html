@@ -333,7 +333,7 @@ return;
 msg("Отправляем письмо...");
 
 const {error}=await client.auth.resetPasswordForEmail(email,{
-redirectTo:window.location.origin+window.location.pathname
+redirectTo:"https://ajar-app.vercel.app"
 });
 
 if(error){
