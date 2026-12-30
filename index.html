@@ -3,308 +3,417 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#fff8fb">
 <title>AJ.AR — A Journey. A Rise.</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root {
-  --pink:#c65382;
-  --dark:#873454;
-  --light:#fff0f5;
-  --cream:#fffaf8;
-  --text:#49343d;
-  --muted:#927d85;
+:root{
+--pink:#c65382;--dark:#873454;--light:#fff0f5;
+--cream:#fffaf8;--text:#49343d;--muted:#927d85;
 }
 *{box-sizing:border-box}
-body{
-  margin:0;background:var(--cream);color:var(--text);
-  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
-}
-header{
-  padding:25px 20px 18px;text-align:center;
-  background:linear-gradient(145deg,#fff0f5,#fffaf8);
-}
-.logo{font-family:Georgia,serif;font-size:34px;letter-spacing:5px;color:var(--dark)}
+body{margin:0;background:var(--cream);color:var(--text);
+font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+header{text-align:center;padding:23px;background:linear-gradient(145deg,#fff0f5,#fffaf8)}
+.logo{font:34px Georgia;color:var(--dark);letter-spacing:5px}
 .tagline{font-size:10px;letter-spacing:4px;color:var(--pink);margin-top:5px}
-main{max-width:650px;margin:auto;padding:20px 16px 50px}
-h1{font-family:Georgia,serif;font-weight:normal;color:var(--dark);font-size:27px;margin:10px 0}
-h2{font-family:Georgia,serif;font-weight:normal;color:var(--dark);font-size:21px}
+main{max-width:680px;margin:auto;padding:18px 15px 55px}
+h1,h2,h3{font-family:Georgia,serif;font-weight:normal;color:var(--dark)}
+h1{font-size:27px}h2{font-size:22px}h3{font-size:18px}
 p{line-height:1.5}
 .small{font-size:13px;color:var(--muted)}
-.card{
-  background:white;border:1px solid #f5dce6;border-radius:20px;
-  padding:18px;margin:14px 0;box-shadow:0 5px 20px #9c55700b;
-}
-input,select,textarea{
-  width:100%;padding:13px 14px;margin:7px 0;
-  border:1px solid #eed5df;border-radius:12px;
-  background:#fffafd;font:inherit;color:var(--text);
-}
+.card{background:white;border:1px solid #f2dce5;border-radius:20px;
+padding:17px;margin:13px 0;box-shadow:0 5px 20px #9c55700b}
+input,select,textarea{width:100%;padding:12px;margin:6px 0;
+border:1px solid #eed5df;border-radius:12px;background:#fffafd;
+font:inherit;color:var(--text)}
 textarea{min-height:75px;resize:vertical}
-button{
-  border:0;border-radius:13px;padding:13px 18px;
-  background:var(--pink);color:white;font-weight:600;
-  font-size:14px;cursor:pointer;
-}
+button{border:0;border-radius:12px;padding:12px 16px;
+background:var(--pink);color:white;font-weight:600;font-size:14px}
 button.secondary{background:var(--light);color:var(--dark)}
-button.delete{background:#fff0f0;color:#a44b5a;padding:9px 12px}
+button.danger{background:#fff0f0;color:#a44b5a}
 button:disabled{opacity:.5}
-.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:10px}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.area{
-  background:var(--light);border-radius:16px;padding:15px 10px;
-  text-align:center;color:var(--dark);font-size:14px;
-}
-.area span{display:block;font-size:24px;margin-bottom:7px}
-.goal{border-bottom:1px solid #f5e6ec;padding:13px 0}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.area{background:var(--light);border-radius:15px;padding:14px 8px;
+text-align:center;color:var(--dark);font-size:14px}
+.area span{display:block;font-size:24px;margin-bottom:5px}
+.hidden{display:none!important}
+.goal{padding:13px 0;border-bottom:1px solid #f3e5eb}
 .goal:last-child{border:0}
 .goal-title{font-weight:650;color:var(--dark)}
-.progress{height:7px;background:#f8e6ed;border-radius:8px;margin:10px 0}
-.progress div{height:7px;background:var(--pink);border-radius:8px}
-.hidden{display:none!important}
-#message{font-size:13px;margin-top:10px;color:var(--dark)}
+.progress{height:8px;background:#f8e6ed;border-radius:9px;margin:10px 0}
+.progress div{height:8px;background:var(--pink);border-radius:9px}
+.tabs{display:flex;gap:7px;overflow-x:auto;padding:5px 0 12px}
+.tabs button{white-space:nowrap}
+.tabs button.active{background:var(--dark);color:white}
+.item{padding:12px 0;border-bottom:1px solid #f3e5eb}
+.item:last-child{border:0}
+.back{margin:8px 0}
+a{color:var(--pink);overflow-wrap:anywhere}
 footer{text-align:center;color:var(--muted);font-size:11px;padding:20px}
+#message,#goalMessage{font-size:13px;color:var(--dark);margin-top:8px}
 </style>
 </head>
 <body>
 <header>
-  <div class="logo">AJ.AR</div>
-  <div class="tagline">A JOURNEY. A RISE.</div>
+ <div class="logo">AJ.AR</div>
+ <div class="tagline">A JOURNEY. A RISE.</div>
 </header>
 
 <main>
-  <section id="authSection" class="card">
-    <h1>Your life. Your journey.</h1>
-    <p class="small">Создай личное пространство для своих целей, планов и достижений.</p>
-    <input id="email" type="email" placeholder="Твоя электронная почта">
-    <input id="password" type="password" placeholder="Пароль (минимум 6 символов)">
-    <div class="actions">
-      <button id="loginBtn" onclick="login()">Войти</button>
-      <button class="secondary" id="signupBtn" onclick="signup()">Создать аккаунт</button>
-    </div>
-    <div id="message"></div>
+<section id="authSection" class="card">
+ <h1>Your life. Your journey.</h1>
+ <p class="small">Твоё личное пространство для целей, планов и достижений.</p>
+ <input id="email" type="email" placeholder="Электронная почта">
+ <input id="password" type="password" placeholder="Пароль">
+ <div class="actions">
+  <button onclick="login()">Войти</button>
+  <button class="secondary" onclick="signup()">Создать аккаунт</button>
+ </div>
+ <div id="message"></div>
+</section>
+
+<section id="appSection" class="hidden">
+ <div class="card">
+  <div class="small">ТВОЁ ПРОСТРАНСТВО</div>
+  <h1>Welcome to AJ.AR</h1>
+  <div class="small" id="userEmail"></div>
+  <button class="secondary" onclick="logout()">Выйти</button>
+ </div>
+
+ <section id="home">
+  <h2>Мои сферы жизни</h2>
+  <div class="grid">
+   <div class="area"><span>♡</span>Здоровье</div>
+   <div class="area"><span>✿</span>Красота</div>
+   <div class="area"><span>⌂</span>Семья и дети</div>
+   <div class="area"><span>₸</span>Финансы</div>
+   <div class="area"><span>✧</span>Образование</div>
+   <div class="area"><span>♡</span>Блог и карьера</div>
+  </div>
+
+  <div class="card">
+   <h2>Новая цель</h2>
+   <input id="goalTitle" placeholder="Название цели">
+   <select id="goalCategory">
+    <option>Здоровье</option><option>Красота</option>
+    <option>Семья и дети</option><option>Финансы</option>
+    <option>Образование</option><option>Блог и карьера</option>
+    <option>Личное развитие</option><option>Другое</option>
+   </select>
+   <textarea id="goalDescription" placeholder="Описание и желаемый результат"></textarea>
+   <label class="small">Дата достижения цели</label>
+   <input id="goalDate" type="date">
+   <button onclick="addGoal()">Сохранить цель</button>
+   <div id="goalMessage"></div>
+  </div>
+
+  <div class="card">
+   <h2>Мои цели</h2>
+   <div id="goalsList" class="small">Загружаем...</div>
+  </div>
+ </section>
+
+ <section id="detail" class="hidden">
+  <button class="secondary back" onclick="goHome()">← Все цели</button>
+  <div class="card">
+   <div class="small" id="detailCategory"></div>
+   <h1 id="detailTitle"></h1>
+   <p id="detailDescription" class="small"></p>
+   <div class="small" id="detailDate"></div>
+   <h3>Мой прогресс</h3>
+   <div class="progress"><div id="detailBar"></div></div>
+   <div class="small" id="progressLabel"></div>
+   <input id="progressInput" type="number" min="0" max="100" placeholder="Прогресс от 0 до 100">
+   <button onclick="saveProgress()">Обновить прогресс</button>
+  </div>
+
+  <div class="tabs">
+   <button id="tabTasks" class="active" onclick="showTab('tasks')">Задачи</button>
+   <button id="tabMaterials" class="secondary" onclick="showTab('materials')">Материалы</button>
+   <button id="tabTrackers" class="secondary" onclick="showTab('trackers')">Трекер</button>
+  </div>
+
+  <section id="tasksPanel" class="card">
+   <h2>Мои задачи</h2>
+   <input id="taskTitle" placeholder="Новая задача">
+   <label class="small">Срок выполнения</label>
+   <input id="taskDate" type="date">
+   <button onclick="addTask()">Добавить задачу</button>
+   <div id="tasksList"></div>
   </section>
 
-  <section id="appSection" class="hidden">
-    <div class="card">
-      <div class="small">ТВОЁ ПРОСТРАНСТВО</div>
-      <h1>Your life. Your journey.</h1>
-      <p class="small" id="userEmail"></p>
-      <button class="secondary" onclick="logout()">Выйти</button>
-    </div>
-
-    <h2>Мои сферы жизни</h2>
-    <div class="grid">
-      <div class="area"><span>♡</span>Здоровье</div>
-      <div class="area"><span>✿</span>Красота</div>
-      <div class="area"><span>⌂</span>Семья и дети</div>
-      <div class="area"><span>₸</span>Финансы</div>
-      <div class="area"><span>✧</span>Образование</div>
-      <div class="area"><span>♡</span>Блог и карьера</div>
-    </div>
-
-    <div class="card">
-      <h2>Добавить цель</h2>
-      <input id="goalTitle" placeholder="Например: Улучшить английский">
-      <select id="goalCategory">
-        <option value="Здоровье">Здоровье</option>
-        <option value="Красота">Красота</option>
-        <option value="Семья и дети">Семья и дети</option>
-        <option value="Финансы">Финансы</option>
-        <option value="Образование">Образование</option>
-        <option value="Блог и карьера">Блог и карьера</option>
-        <option value="Личное развитие">Личное развитие</option>
-        <option value="Другое">Другое</option>
-      </select>
-      <textarea id="goalDescription" placeholder="Описание цели, зачем она тебе и какой результат хочешь получить"></textarea>
-      <label class="small">Желаемая дата результата</label>
-      <input id="goalDate" type="date">
-      <button onclick="addGoal()">Сохранить цель</button>
-      <div id="goalMessage" class="small"></div>
-    </div>
-
-    <div class="card">
-      <h2>Мои цели</h2>
-      <div id="goalsList" class="small">Загружаем цели...</div>
-    </div>
+  <section id="materialsPanel" class="card hidden">
+   <h2>Материалы и ссылки</h2>
+   <input id="materialTitle" placeholder="Название материала">
+   <input id="materialUrl" type="url" placeholder="Ссылка (необязательно)">
+   <textarea id="materialNote" placeholder="Заметка или описание"></textarea>
+   <button onclick="addMaterial()">Сохранить материал</button>
+   <div id="materialsList"></div>
   </section>
+
+  <section id="trackersPanel" class="card hidden">
+   <h2>Мой трекер</h2>
+   <p class="small">Записывай показатели и наблюдай за изменениями.</p>
+   <input id="trackerTitle" placeholder="Например: Вес, английский, доход">
+   <input id="trackerValue" type="number" step="any" placeholder="Значение">
+   <button onclick="addTracker()">Добавить запись</button>
+   <div id="trackersList"></div>
+  </section>
+ </section>
+</section>
 </main>
-
 <footer>AJ.AR · A JOURNEY. A RISE.</footer>
 
 <script>
-const SUPABASE_URL = "https://fmijhzujfnyxwhdbvntg.supabase.co";
-const SUPABASE_KEY = "sb_publishable_ChZTggLCB00QYh3xnmTsLg_Y-Rw9i1Z";
+const SUPABASE_URL="https://fmijhzujfnyxwhdbvntg.supabase.co";
+const SUPABASE_KEY="sb_publishable_ChZTggLCB00QYh3xnmTsLg_Y-Rw9i1Z";
+const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
-const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+let currentGoal=null;
+let currentUser=null;
 
-const authSection = document.getElementById("authSection");
-const appSection = document.getElementById("appSection");
-const message = document.getElementById("message");
+const $=id=>document.getElementById(id);
+function msg(text){$("message").textContent=text}
+function safe(value){return value==null?"":String(value)}
 
-function showMessage(text) {
-  message.textContent = text;
+async function signup(){
+ const email=$("email").value.trim(),password=$("password").value;
+ if(!email||password.length<6)return msg("Укажи почту и пароль минимум из 6 символов.");
+ msg("Создаём аккаунт...");
+ const {data,error}=await client.auth.signUp({email,password});
+ if(error)return msg(error.message);
+ if(data.session) await showApp(data.user);
+ else msg("Аккаунт создан! Подтверди почту по ссылке в письме, затем войди.");
 }
-
-async function signup() {
-  const email = document.getElementById("email").value.trim();
-  const password = document.getElementById("password").value;
-  if (!email || password.length < 6) {
-    showMessage("Укажи почту и пароль минимум из 6 символов.");
-    return;
-  }
-  showMessage("Создаём аккаунт...");
-  const {data, error} = await client.auth.signUp({email, password});
-  if (error) return showMessage(error.message);
-  if (data.session) {
-    showMessage("Аккаунт создан!");
-    await showApp(data.session.user);
-  } else {
-    showMessage("Аккаунт создан. Проверь почту, подтверди адрес и затем войди.");
-  }
+async function login(){
+ const email=$("email").value.trim(),password=$("password").value;
+ if(!email||!password)return msg("Заполни почту и пароль.");
+ msg("Входим...");
+ const {data,error}=await client.auth.signInWithPassword({email,password});
+ if(error)return msg(error.message);
+ await showApp(data.user);
 }
-
-async function login() {
-  const email = document.getElementById("email").value.trim();
-  const password = document.getElementById("password").value;
-  if (!email || !password) return showMessage("Заполни почту и пароль.");
-  showMessage("Входим...");
-  const {data, error} = await client.auth.signInWithPassword({email, password});
-  if (error) return showMessage(error.message);
-  await showApp(data.user);
+async function logout(){
+ await client.auth.signOut();
+ currentUser=null;currentGoal=null;
+ $("appSection").classList.add("hidden");
+ $("authSection").classList.remove("hidden");
+ $("home").classList.remove("hidden");
+ $("detail").classList.add("hidden");
+ msg("Ты вышла из аккаунта.");
 }
-
-async function logout() {
-  await client.auth.signOut();
-  appSection.classList.add("hidden");
-  authSection.classList.remove("hidden");
-  showMessage("Ты вышла из аккаунта.");
+async function showApp(user){
+ currentUser=user;
+ $("authSection").classList.add("hidden");
+ $("appSection").classList.remove("hidden");
+ $("userEmail").textContent=user.email||"";
+ goHome();
+ await loadGoals();
 }
-
-async function showApp(user) {
-  authSection.classList.add("hidden");
-  appSection.classList.remove("hidden");
-  document.getElementById("userEmail").textContent = user.email;
-  await loadGoals();
-}
-
-async function addGoal() {
-  const {data:{user}} = await client.auth.getUser();
-  if (!user) return;
-
-  const title = document.getElementById("goalTitle").value.trim();
-  if (!title) {
-    document.getElementById("goalMessage").textContent = "Напиши название цели.";
-    return;
-  }
-
-  const goal = {
-    user_id: user.id,
-    title,
-    category: document.getElementById("goalCategory").value,
-    description: document.getElementById("goalDescription").value.trim(),
-    target_date: document.getElementById("goalDate").value || null,
-    status: "active",
-    progress: 0
-  };
-
-  const {error} = await client.from("goals").insert(goal);
-  if (error) {
-    document.getElementById("goalMessage").textContent = "Ошибка: " + error.message;
-    return;
-  }
-
-  document.getElementById("goalTitle").value = "";
-  document.getElementById("goalDescription").value = "";
-  document.getElementById("goalDate").value = "";
-  document.getElementById("goalMessage").textContent = "Цель сохранена!";
-  await loadGoals();
-}
-
-async function loadGoals() {
-  const list = document.getElementById("goalsList");
-  list.textContent = "Загружаем...";
-  const {data:{user}} = await client.auth.getUser();
-  if (!user) return;
-
-  const {data, error} = await client
-    .from("goals")
-    .select("*")
-    .eq("user_id", user.id)
-    .order("created_at", {ascending:false});
-
-  if (error) {
-    list.textContent = "Не удалось загрузить цели: " + error.message;
-    return;
-  }
-
-  if (!data.length) {
-    list.textContent = "Пока нет целей. Добавь первую — начни свой путь!";
-    return;
-  }
-
-  list.innerHTML = "";
-  data.forEach(goal => {
-    const item = document.createElement("div");
-    item.className = "goal";
-
-    const title = document.createElement("div");
-    title.className = "goal-title";
-    title.textContent = goal.title;
-
-    const category = document.createElement("div");
-    category.className = "small";
-    category.textContent = goal.category || "Без категории";
-
-    const description = document.createElement("p");
-    description.className = "small";
-    description.textContent = goal.description || "";
-
-    const progress = document.createElement("div");
-    progress.className = "progress";
-    const bar = document.createElement("div");
-    bar.style.width = Math.max(0, Math.min(100, goal.progress || 0)) + "%";
-    progress.appendChild(bar);
-
-    const date = document.createElement("div");
-    date.className = "small";
-    date.textContent = goal.target_date ? "Срок: " + goal.target_date : "";
-
-    const del = document.createElement("button");
-    del.className = "delete";
-    del.textContent = "Удалить";
-    del.onclick = () => deleteGoal(goal.id);
-
-    item.append(title, category, description, progress, date, del);
-    list.appendChild(item);
-  });
-}
-
-async function deleteGoal(id) {
-  if (!confirm("Удалить эту цель?")) return;
-  const {error} = await client.from("goals").delete().eq("id", id);
-  if (error) {
-    alert("Не удалось удалить: " + error.message);
-    return;
-  }
-  await loadGoals();
-}
-
-async function checkSession() {
-  const {data:{session}} = await client.auth.getSession();
-  if (session) await showApp(session.user);
-}
-
-client.auth.onAuthStateChange((event, session) => {
-  if (session) showApp(session.user);
-  else {
-    appSection.classList.add("hidden");
-    authSection.classList.remove("hidden");
-  }
+client.auth.onAuthStateChange((event,session)=>{
+ if(session && !currentUser) showApp(session.user);
+ if(!session && currentUser){
+  currentUser=null;
+  $("appSection").classList.add("hidden");
+  $("authSection").classList.remove("hidden");
+ }
 });
+async function init(){
+ const {data:{session}}=await client.auth.getSession();
+ if(session)await showApp(session.user);
+}
+init();
 
-checkSession();
+async function addGoal(){
+ const title=$("goalTitle").value.trim();
+ if(!title)return $("goalMessage").textContent="Напиши название цели.";
+ const {error}=await client.from("goals").insert({
+  user_id:currentUser.id,title,
+  category:$("goalCategory").value,
+  description:$("goalDescription").value.trim(),
+  target_date:$("goalDate").value||null,
+  status:"active",progress:0
+ });
+ if(error)return $("goalMessage").textContent="Ошибка: "+error.message;
+ $("goalTitle").value="";$("goalDescription").value="";$("goalDate").value="";
+ $("goalMessage").textContent="Цель сохранена!";
+ await loadGoals();
+}
+async function loadGoals(){
+ const list=$("goalsList");list.textContent="Загружаем...";
+ const {data,error}=await client.from("goals").select("*")
+ .eq("user_id",currentUser.id).order("created_at",{ascending:false});
+ if(error){list.textContent="Ошибка: "+error.message;return}
+ if(!data.length){list.textContent="Пока нет целей. Добавь первую!";return}
+ list.innerHTML="";
+ data.forEach(g=>{
+  const item=document.createElement("div");item.className="goal";
+  const title=document.createElement("div");title.className="goal-title";title.textContent=g.title;
+  const info=document.createElement("div");info.className="small";
+  info.textContent=(g.category||"Без категории")+" · "+(g.progress||0)+"%";
+  const bar=document.createElement("div");bar.className="progress";
+  const fill=document.createElement("div");fill.style.width=(g.progress||0)+"%";bar.appendChild(fill);
+  const open=document.createElement("button");open.className="secondary";
+  open.textContent="Открыть цель";open.onclick=()=>openGoal(g);
+  const del=document.createElement("button");del.className="danger";
+  del.textContent="Удалить";del.onclick=()=>deleteGoal(g.id);
+  item.append(title,info,bar,open,del);list.appendChild(item);
+ });
+}
+async function deleteGoal(id){
+ if(!confirm("Удалить цель вместе с её задачами и материалами?"))return;
+ const {error}=await client.from("goals").delete().eq("id",id);
+ if(error){alert(error.message);return}
+ goHome();await loadGoals();
+}
+function goHome(){
+ currentGoal=null;
+ $("home").classList.remove("hidden");
+ $("detail").classList.add("hidden");
+}
+async function openGoal(goal){
+ currentGoal=goal;
+ $("home").classList.add("hidden");
+ $("detail").classList.remove("hidden");
+ $("detailTitle").textContent=goal.title;
+ $("detailCategory").textContent=goal.category||"Моя цель";
+ $("detailDescription").textContent=goal.description||"Добавь описание своей цели.";
+ $("detailDate").textContent=goal.target_date?"Срок: "+goal.target_date:"";
+ updateProgressView(goal.progress||0);
+ showTab("tasks");
+ await Promise.all([loadTasks(),loadMaterials(),loadTrackers()]);
+}
+function updateProgressView(value){
+ $("detailBar").style.width=value+"%";
+ $("progressLabel").textContent="Выполнено: "+value+"%";
+ $("progressInput").value=value;
+}
+async function saveProgress(){
+ const value=Number($("progressInput").value);
+ if(!Number.isFinite(value)||value<0||value>100)return alert("Введи число от 0 до 100.");
+ const {error}=await client.from("goals").update({progress:value})
+ .eq("id",currentGoal.id).eq("user_id",currentUser.id);
+ if(error)return alert(error.message);
+ currentGoal.progress=value;updateProgressView(value);await loadGoals();
+}
+function showTab(name){
+ ["tasks","materials","trackers"].forEach(tab=>{
+  $(tab+"Panel").classList.toggle("hidden",tab!==name);
+  $("tab"+tab[0].toUpperCase()+tab.slice(1)).className=tab===name?"active":"secondary";
+ });
+}
+
+async function addTask(){
+ const title=$("taskTitle").value.trim();
+ if(!title)return alert("Напиши задачу.");
+ const {error}=await client.from("tasks").insert({
+  goal_id:currentGoal.id,user_id:currentUser.id,title,
+  due_date:$("taskDate").value||null
+ });
+ if(error)return alert("Ошибка: "+error.message);
+ $("taskTitle").value="";$("taskDate").value="";await loadTasks();
+}
+async function loadTasks(){
+ const list=$("tasksList");list.textContent="Загружаем...";
+ const {data,error}=await client.from("tasks").select("*")
+ .eq("goal_id",currentGoal.id).eq("user_id",currentUser.id)
+ .order("created_at",{ascending:false});
+ if(error){list.textContent="Ошибка: "+error.message;return}
+ list.innerHTML="";
+ if(!data.length){list.textContent="Задач пока нет.";return}
+ data.forEach(task=>{
+  const item=document.createElement("div");item.className="item";
+  const label=document.createElement("label");
+  const check=document.createElement("input");check.type="checkbox";
+  check.checked=task.is_completed;check.style.width="auto";
+  check.onchange=()=>toggleTask(task.id,check.checked);
+  const text=document.createElement("span");text.textContent=" "+task.title;
+  if(task.is_completed)text.style.textDecoration="line-through";
+  label.append(check,text);item.appendChild(label);
+  if(task.due_date){const date=document.createElement("div");date.className="small";date.textContent="Срок: "+task.due_date;item.appendChild(date)}
+  const del=document.createElement("button");del.className="danger";del.textContent="Удалить";
+  del.onclick=()=>deleteTask(task.id);item.appendChild(del);list.appendChild(item);
+ });
+}
+async function toggleTask(id,checked){
+ const {error}=await client.from("tasks").update({is_completed:checked})
+ .eq("id",id).eq("user_id",currentUser.id);
+ if(error)alert(error.message);else loadTasks();
+}
+async function deleteTask(id){
+ const {error}=await client.from("tasks").delete().eq("id",id).eq("user_id",currentUser.id);
+ if(error)alert(error.message);else loadTasks();
+}
+
+async function addMaterial(){
+ const title=$("materialTitle").value.trim();
+ const url=$("materialUrl").value.trim();
+ const note=$("materialNote").value.trim();
+ if(!title)return alert("Добавь название материала.");
+ if(url && !/^https?:\/\//i.test(url))return alert("Ссылка должна начинаться с https:// или http://");
+ const {error}=await client.from("goal_materials").insert({
+  goal_id:currentGoal.id,user_id:currentUser.id,title,url:url||null,note:note||null
+ });
+ if(error)return alert("Ошибка: "+error.message);
+ $("materialTitle").value="";$("materialUrl").value="";$("materialNote").value="";
+ await loadMaterials();
+}
+async function loadMaterials(){
+ const list=$("materialsList");list.textContent="Загружаем...";
+ const {data,error}=await client.from("goal_materials").select("*")
+ .eq("goal_id",currentGoal.id).eq("user_id",currentUser.id)
+ .order("created_at",{ascending:false});
+ if(error){list.textContent="Ошибка: "+error.message;return}
+ list.innerHTML="";
+ if(!data.length){list.textContent="Материалов пока нет.";return}
+ data.forEach(m=>{
+  const item=document.createElement("div");item.className="item";
+  const title=document.createElement("strong");title.textContent=m.title;item.appendChild(title);
+  if(m.note){const note=document.createElement("p");note.className="small";note.textContent=m.note;item.appendChild(note)}
+  if(m.url){const link=document.createElement("a");link.href=m.url;link.target="_blank";link.rel="noopener noreferrer";link.textContent="Открыть ссылку";item.appendChild(link)}
+  const del=document.createElement("button");del.className="danger";del.textContent="Удалить";
+  del.onclick=()=>deleteMaterial(m.id);item.appendChild(del);list.appendChild(item);
+ });
+}
+async function deleteMaterial(id){
+ const {error}=await client.from("goal_materials").delete().eq("id",id).eq("user_id",currentUser.id);
+ if(error)alert(error.message);else loadMaterials();
+}
+
+async function addTracker(){
+ const title=$("trackerTitle").value.trim();
+ const value=Number($("trackerValue").value);
+ if(!title||$("trackerValue").value==="")return alert("Заполни название и значение.");
+ const {error}=await client.from("trackers").insert({
+  user_id:currentUser.id,goal_id:currentGoal.id,title,value
+ });
+ if(error)return alert("Ошибка: "+error.message);
+ $("trackerTitle").value="";$("trackerValue").value="";await loadTrackers();
+}
+async function loadTrackers(){
+ const list=$("trackersList");list.textContent="Загружаем...";
+ const {data,error}=await client.from("trackers").select("*")
+ .eq("goal_id",currentGoal.id).eq("user_id",currentUser.id)
+ .order("recorded_at",{ascending:false});
+ if(error){list.textContent="Ошибка: "+error.message;return}
+ list.innerHTML="";
+ if(!data.length){list.textContent="Записей пока нет.";return}
+ data.forEach(t=>{
+  const item=document.createElement("div");item.className="item";
+  const title=document.createElement("strong");title.textContent=t.title+": "+t.value;
+  const date=document.createElement("div");date.className="small";date.textContent=t.recorded_at||"";
+  const del=document.createElement("button");del.className="danger";del.textContent="Удалить";
+  del.onclick=()=>deleteTracker(t.id);
+  item.append(title,date,del);list.appendChild(item);
+ });
+}
+async function deleteTracker(id){
+ const {error}=await client.from("trackers").delete().eq("id",id).eq("user_id",currentUser.id);
+ if(error)alert(error.message);else loadTrackers();
+}
 </script>
 </body>
 </html>
