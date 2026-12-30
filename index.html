@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -29,6 +30,10 @@ button:disabled{opacity:.5}
 .area{background:var(--light);border-radius:15px;padding:14px 8px;text-align:center;color:var(--dark);font-size:14px;position:relative;min-height:85px}
 .area span{display:block;font-size:24px;margin-bottom:5px}
 .area-manage{position:absolute;top:5px;right:5px;padding:5px 8px;font-size:11px;background:#fff;color:var(--dark)}
+.area-menu{position:absolute;top:35px;right:5px;z-index:50;width:150px;padding:6px;background:white;border:1px solid #f2dce5;border-radius:12px;box-shadow:0 6px 22px #87345420;display:flex;flex-direction:column;gap:4px}
+.area-menu button{width:100%;text-align:left;padding:10px;font-size:13px;background:white;color:var(--dark)}
+.area-menu button:hover{background:var(--light)}
+.area-menu button:last-child{color:#a44b5a}
 .area-empty{grid-column:1/-1;text-align:center;padding:18px;color:var(--muted);font-size:13px}
 .area-editor{background:#fffafd;border:1px solid #f2dce5;border-radius:15px;padding:13px;margin-top:13px}
 .area-list-item{display:flex;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid #f3e5eb;flex-wrap:wrap}
@@ -379,11 +384,23 @@ const grid=$("areasGrid");
 const visible=activeAreas().filter(a=>a.is_visible!==false);
 grid.innerHTML="";
 
-if(!visible.length){
+// Показываем только одну сферу с одинаковым названием.
+// Записи в базе и связанные с ними данные не удаляются.
+const uniqueAreas=[];
+const seenNames=new Set();
+
+visible.forEach(area=>{
+const key=String(area.name||"").trim().toLocaleLowerCase("ru");
+if(!key||seenNames.has(key))return;
+seenNames.add(key);
+uniqueAreas.push(area);
+});
+
+if(!uniqueAreas.length){
 grid.innerHTML='<div class="area-empty">Пока нет видимых сфер. Нажми +, чтобы добавить.</div>';
 }
 
-visible.forEach(area=>{
+uniqueAreas.forEach(area=>{
 const card=document.createElement("div");
 card.className="area";
 card.style.cursor="pointer";
@@ -400,7 +417,7 @@ manage.textContent="•••";
 manage.title="Настроить сферу";
 manage.onclick=e=>{
 e.stopPropagation();
-openAreaActions(area.id);
+openAreaActions(area.id,manage);
 };
 
 card.append(icon,name,manage);
@@ -433,12 +450,18 @@ const select=$("goalCategory");
 if(!select)return;
 const previous=select.value;
 select.innerHTML="";
+const seen=new Set();
+
 activeAreas().filter(a=>a.is_visible!==false).forEach(area=>{
+const key=String(area.name||"").trim().toLocaleLowerCase("ru");
+if(!key||seen.has(key))return;
+seen.add(key);
 const option=document.createElement("option");
 option.value=area.name;
 option.textContent=(area.icon||"✧")+" "+area.name;
 select.appendChild(option);
 });
+
 const other=document.createElement("option");
 other.value="Другое";
 other.textContent="✧ Другое";
@@ -465,21 +488,54 @@ $("areaManager").classList.add("hidden");
 cancelAreaEdit();
 }
 
-function openAreaActions(id){
+function openAreaActions(id,button){
 const area=lifeAreas.find(a=>a.id===id);
 if(!area)return;
 
-const choice=prompt(
-"Сфера: "+area.name+
-"\n\n1 — Изменить название и иконку"+
-"\n2 — Скрыть сферу"+
-"\n3 — Переместить в корзину"+
-"\n4 — Отмена"
-);
+// Закрываем предыдущее меню
+document.querySelectorAll(".area-menu").forEach(menu=>menu.remove());
 
-if(choice==="1")editArea(id);
-else if(choice==="2")toggleAreaVisibility(area);
-else if(choice==="3")deleteArea(area);
+const menu=document.createElement("div");
+menu.className="area-menu";
+
+const edit=document.createElement("button");
+edit.type="button";
+edit.textContent="Изменить";
+edit.onclick=e=>{
+e.stopPropagation();
+menu.remove();
+editArea(id);
+};
+
+const hide=document.createElement("button");
+hide.type="button";
+hide.textContent="Скрыть";
+hide.onclick=async e=>{
+e.stopPropagation();
+menu.remove();
+await toggleAreaVisibility(area);
+};
+
+const remove=document.createElement("button");
+remove.type="button";
+remove.textContent="В корзину";
+remove.onclick=e=>{
+e.stopPropagation();
+menu.remove();
+deleteArea(area);
+};
+
+menu.append(edit,hide,remove);
+button.parentElement.appendChild(menu);
+
+const closeMenu=e=>{
+if(!menu.contains(e.target)&&e.target!==button){
+menu.remove();
+document.removeEventListener("click",closeMenu);
+}
+};
+
+setTimeout(()=>document.addEventListener("click",closeMenu),0);
 }
 
 async function saveArea(){
