@@ -117,6 +117,17 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:20px}
 <button class="secondary" onclick="signup()">Создать аккаунт</button>
 </div>
 <div id="message"></div>
+
+<button class="secondary" onclick="forgotPassword()">Забыли пароль?</button>
+
+<div id="passwordRecovery" class="hidden">
+<h2>Новый пароль</h2>
+<p class="small">Придумай новый пароль минимум из 6 символов.</p>
+<input id="newPassword" type="password" placeholder="Новый пароль">
+<input id="confirmPassword" type="password" placeholder="Повтори новый пароль">
+<button onclick="saveNewPassword()">Сохранить новый пароль</button>
+<div id="recoveryMessage" class="small"></div>
+</div>
 </section>
 
 <section id="appSection" class="hidden">
@@ -309,7 +320,74 @@ function escapeHTML(value){
 return String(value??"").replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
 }
 
-/* АВТОРИЗАЦИЯ */
+/* АВТОРИЗАЦИЯ И ВОССТАНОВЛЕНИЕ ПАРОЛЯ */
+
+async function forgotPassword(){
+const email=$("email").value.trim();
+
+if(!email){
+msg("Сначала введи свою электронную почту.");
+return;
+}
+
+msg("Отправляем письмо...");
+
+const {error}=await client.auth.resetPasswordForEmail(email,{
+redirectTo:window.location.origin+window.location.pathname
+});
+
+if(error){
+msg("Ошибка отправки: "+error.message);
+return;
+}
+
+msg("Письмо отправлено! Проверь почту и папку «Спам».");
+}
+
+function showPasswordRecovery(){
+$("authSection").classList.remove("hidden");
+$("appSection").classList.add("hidden");
+$("bottomNav").classList.add("hidden");
+$("passwordRecovery").classList.remove("hidden");
+$("recoveryMessage").textContent="Введи новый пароль.";
+}
+
+async function saveNewPassword(){
+const password=$("newPassword").value;
+const confirm=$("confirmPassword").value;
+
+if(password.length<6){
+$("recoveryMessage").textContent="Пароль должен содержать минимум 6 символов.";
+return;
+}
+
+if(password!==confirm){
+$("recoveryMessage").textContent="Пароли не совпадают.";
+return;
+}
+
+$("recoveryMessage").textContent="Сохраняем пароль...";
+
+const {data,error}=await client.auth.updateUser({
+password:password
+});
+
+if(error){
+$("recoveryMessage").textContent="Ошибка: "+error.message;
+return;
+}
+
+$("passwordRecovery").classList.add("hidden");
+$("newPassword").value="";
+$("confirmPassword").value="";
+
+msg("Пароль успешно изменён!");
+
+if(data.user){
+await showApp(data.user);
+}
+}
+
 async function signup(){
 const email=$("email").value.trim(),password=$("password").value;
 if(!email||password.length<6)return msg("Укажи почту и пароль минимум из 6 символов.");
@@ -319,6 +397,7 @@ if(error)return msg(error.message);
 if(data.session)await showApp(data.user);
 else msg("Аккаунт создан! Подтверди почту по ссылке в письме, затем войди.");
 }
+
 async function login(){
 const email=$("email").value.trim(),password=$("password").value;
 if(!email||!password)return msg("Заполни почту и пароль.");
@@ -327,6 +406,7 @@ const {data,error}=await client.auth.signInWithPassword({email,password});
 if(error)return msg(error.message);
 await showApp(data.user);
 }
+
 async function logout(){
 await client.auth.signOut();
 currentUser=null;currentGoal=null;lifeAreas=[];selectedAreaId=null;
@@ -336,11 +416,14 @@ $("bottomNav").classList.add("hidden");
 $("home").classList.remove("hidden");
 $("detail").classList.add("hidden");
 $("areaGoalsView").classList.add("hidden");
+$("passwordRecovery").classList.add("hidden");
 msg("Ты вышла из аккаунта.");
 }
+
 async function showApp(user){
 currentUser=user;
 $("authSection").classList.add("hidden");
+$("passwordRecovery").classList.add("hidden");
 $("appSection").classList.remove("hidden");
 $("bottomNav").classList.remove("hidden");
 $("userEmail").textContent=user.email||"";
@@ -349,15 +432,27 @@ await loadLifeAreas();
 await refreshDashboard();
 await loadRecap("week");
 }
+
 client.auth.onAuthStateChange((event,session)=>{
-if(session&&!currentUser)showApp(session.user);
+
+if(event==="PASSWORD_RECOVERY"){
+showPasswordRecovery();
+return;
+}
+
+if(session&&!currentUser){
+showApp(session.user);
+}
+
 if(!session&&currentUser){
 currentUser=null;lifeAreas=[];
 $("appSection").classList.add("hidden");
 $("authSection").classList.remove("hidden");
 $("bottomNav").classList.add("hidden");
 }
+
 });
+
 async function init(){
 const {data:{session}}=await client.auth.getSession();
 if(session)await showApp(session.user);
