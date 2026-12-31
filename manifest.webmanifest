@@ -1,0 +1,27 @@
+{
+  "id": "/",
+  "name": "AJ.AR — A Journey. A Rise.",
+  "short_name": "AJ.AR",
+  "description": "Твоё личное пространство для целей, планов и достижений.",
+  "lang": "ru",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#fffaf8",
+  "theme_color": "#fff8fb",
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
