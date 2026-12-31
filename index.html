@@ -1053,7 +1053,7 @@ async function runAIAnalysis(){
 const output=$("aiResult");output.textContent="Проверяем подключение ИИ...";
 try{
 const {data:{session}}=await client.auth.getSession();if(!session){output.textContent="Сначала войди в аккаунт.";return}
-const response=await fetch(SUPABASE_URL+"/functions/v1/ajar-ai",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+session.access_token,"apikey":SUPABASE_KEY},body:JSON.stringify({action:"analyze"})});
+const response=await fetch(SUPABASE_URL+"/functions/v1/clever-handler",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+session.access_token,"apikey":SUPABASE_KEY},body:JSON.stringify({action:"analyze"})});
 if(!response.ok){output.textContent="ИИ пока не подключён. Для его работы нужно создать защищённую Supabase Edge Function ajar-ai. Секретный ключ ИИ нельзя хранить в этом HTML.";return}
 const data=await response.json();output.textContent=data.analysis||data.message||"Сервер не вернул текст анализа.";
 }catch(e){output.textContent="ИИ пока не подключён. Нужна серверная настройка Supabase."}
